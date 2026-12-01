@@ -203,16 +203,19 @@ export function clipInner(strokes, rMin) {
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   for (const s of strokes) {
     const start = p => keepColor([p], s);
-    let cur = inside(s[0]) ? null : start(s[0]);
+    let cur = null;
     for (let i = 1; i < s.length; i++) {
       const a = s[i - 1], b = s[i];
-      for (const t of cross(a, b)) {
-        const p = lerp(a, b, t);
-        if (cur) { cur.push(p); if (cur.length > 1) out.push(cur); cur = null; }
-        else cur = start(p);
+      // each piece between crossings is all outside or all inside: its middle says which (a point
+      // lying exactly on the circle says nothing)
+      const ts = [0, ...cross(a, b), 1];
+      for (let k = 1; k < ts.length; k++) {
+        if (!(ts[k] > ts[k - 1])) continue;
+        const at = t => t === 0 ? a : t === 1 ? b : lerp(a, b, t);
+        if (inside(lerp(a, b, (ts[k - 1] + ts[k]) / 2))) { if (cur) out.push(cur); cur = null; continue; }
+        if (!cur) cur = start(at(ts[k - 1]));
+        cur.push(at(ts[k]));
       }
-      if (cur) cur.push(b);
-      if (inside(b) && cur) { if (cur.length > 1) out.push(cur); cur = null; }
     }
     if (cur && cur.length > 1) out.push(cur);
   }
@@ -316,9 +319,21 @@ function keepColor(to, from) {
   return to;
 }
 
+// The strokes without points that are not numbers (a broken transform, 1e999): one such point would
+// spoil the fit of the whole drawing and end up in the G-code.
+function finite(strokes) {
+  const ok = p => Number.isFinite(p[0]) && Number.isFinite(p[1]);
+  if (strokes.every(s => s.every(ok))) return strokes;
+  const out = strokes.map(s => keepColor(s.filter(ok), s)).filter(s => s.length > 1);
+  if (strokes.center) out.center = strokes.center;
+  if (strokes.radius) out.radius = strokes.radius;
+  return out;
+}
+
 // Where the drawing sits on the paper, in platter mm: crop, fit, turn, move (see placeStrokes).
 export function layout(rawStrokes, opts, place) {
   const o = { ...DEFAULTS, ...opts };
+  rawStrokes = finite(rawStrokes);
   const src = place?.crop ? cropStrokes(rawStrokes, place.crop) : rawStrokes;
   let strokes = fitStrokes(src, o);
   if (place) strokes = placeStrokes(strokes, place, o.diameter / 2);
@@ -398,6 +413,7 @@ export function toGcode(strokes, opts) {
   }
   L.push('G94');
   L.push('M2');
+  if (L.some(l => /NaN|Infinity/.test(l))) throw new Error('a setting or a point is not a number.');
   return { gcode: L.join('\n') + '\n', stats: { strokes: strokes.length, pens: Math.max(1, pen), moves, lines: L.length, drawMM, travelMM, minutes: drawMM / o.speed } };
 }
 

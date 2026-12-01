@@ -88,7 +88,8 @@ export class Grbl {
       else {
         const n = +line.slice(6);
         this.onLog(`${c.text}  →  ${errorText(n)}`);
-        if (c.job) this.jobError(c, n); else c.reject(new Error(errorText(n)));
+        if (c.job) { if (c.job === this.job) this.jobError(c, n); }   // (a plot that has ended: nothing to pause)
+        else c.reject(new Error(errorText(n)));
       }
       this.pump();
     } else if (line.startsWith('Grbl ')) {
@@ -117,7 +118,8 @@ export class Grbl {
 
   waitFor(test, ms = 3000) {
     return new Promise((resolve, reject) => {
-      const w = { test, resolve };
+      if (this.closed) return reject(new Error(this.closed));
+      const w = { test, resolve, reject };
       this.waiters.push(w);
       setTimeout(() => {
         const i = this.waiters.indexOf(w);
@@ -137,10 +139,33 @@ export class Grbl {
     await this.nextStatus();
   }
 
+  // The link is gone: whatever still waits for an answer ends now.
+  close(why = 'Not connected.') {
+    this.closed = why;
+    const err = new Error(why);
+    for (const c of [...this.pending, ...this.queue]) if (!c.job) c.reject(err);
+    this.pending = []; this.queue = []; this.inFlight = 0;
+    if (this.job) this.endJob(err);
+    for (const w of this.waiters.splice(0)) w.reject?.(err);
+  }
+
+  // Resolves once the plotter stands still (a jog still running would refuse the plot's first lines).
+  async settle(ms = 30000) {
+    for (const until = Date.now() + ms; Date.now() < until;) {
+      const s = await this.nextStatus();
+      if (s.state === 'Alarm') throw new Error('Alarm: unlock with $X in the Settings console.');
+      if (s.state === 'Idle' && !this.pending.length && !this.queue.length) return;
+      if (!/^(Idle|Run|Jog)/.test(s.state)) throw new Error(`The plotter is not ready (${s.state}).`);
+      await new Promise(r => setTimeout(r, 50));
+    }
+    throw new Error('Wait until the plotter stands still.');
+  }
+
   // ---------- sending ----------
   realtime(ch) { this.t.write(ch); }
 
   send(text) {
+    if (this.closed) return Promise.reject(new Error(this.closed));
     return new Promise((resolve, reject) => { this.queue.push({ text, resolve, reject }); this.pump(); });
   }
 
@@ -187,7 +212,7 @@ export class Grbl {
   drawnLines() {
     const j = this.job;
     if (!j) return 0;
-    return Math.min(j.done, Math.max(j.sure, j.done - PLANNER, this.programPause() + 1, 0));
+    return Math.min(j.done, j.bad ?? Infinity, Math.max(j.sure, j.done - PLANNER, this.programPause() + 1, 0));
   }
 
   // Held by an M0 in the job (a pen change), not by Pause: that M0's line index, else -1.
@@ -208,11 +233,18 @@ export class Grbl {
     if (err) job.reject(err); else job.resolve({ errors: job.errors });
   }
 
-  // A rejected line pauses the plot so nothing surprising happens; resume skips it.
+  // A rejected line pauses the plot so nothing surprising happens; resume skips it. Only a drawing
+  // move can be skipped: without a pen lift, a travel move or the header the rest would drag the pen
+  // or run in the wrong mode, so those end the plot ('jobStop': stop, then Resume a few lines back).
   jobError(c, n) {
     c.job.errors.push({ line: c.index + 1, text: c.text, error: errorText(n) });
     c.job.done++;
     this.pause();
+    if (!/^(G0*1(?!\d)|G94|M0*2(?!\d))/i.test(c.text)) {
+      c.job.bad = Math.min(c.job.bad ?? Infinity, c.index);
+      this.onEvent('jobStop', `Line ${c.index + 1} (${c.text}) was refused, ${errorText(n)}. Plot stopped.`);
+      return;
+    }
     this.onEvent('jobError', `Paused: line ${c.index + 1} (${c.text}) was refused, ${errorText(n)}.`);
     if (c.job.done === c.job.total) this.finish(c.job);
   }
@@ -222,7 +254,7 @@ export class Grbl {
 
   // Stop now: hold (so the position is kept), reset to empty GRBL's buffers, unlock if needed.
   async stop() {
-    const center = this.center;
+    const center = this.center, penZero = this.penZero ?? (this.wco[2] || null);   // (a G92 Z typed in the console counts too)
     if (this.job) this.job.held = true;
     this.realtime('!');
     for (const until = Date.now() + 3000; Date.now() < until;) {
@@ -236,10 +268,11 @@ export class Grbl {
     this.realtime('\x18');
     try { await banner; } finally { this.expectReset = false; }
     const s = await this.nextStatus();
-    if (s.state === 'Alarm') { await this.send('$X'); this.center = this.penZero = null; return false; }
-    this.center = center;
+    if (s.state === 'Alarm') { await this.send('$X'); this.center = null; }
+    else this.center = center;
+    this.penZero = penZero;       // even after an alarm: the pen lift that follows must not start from a wrong zero
     await this.restoreCenter();
-    return !!center;
+    return !!this.center;
   }
 
   // ---------- machine helpers ----------
@@ -302,6 +335,8 @@ export const RESUME_HEADER = 4;
 // but never back across a pen change (M0), which would draw the overlap with the wrong pen.
 export function resumePoint(lines, drawn, overlap = 5) {
   let from = Math.max(0, drawn - overlap);
+  // the pen change itself is where it stopped: ask for the pen again
+  if (drawn > 0 && isPause(lines[drawn - 1] || '')) return drawn - 1;
   for (let i = drawn - 1; i >= from; i--) if (isPause(lines[i] || '')) { from = i + 1; break; }
   return from;
 }

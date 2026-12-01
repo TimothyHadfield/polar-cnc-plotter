@@ -41,3 +41,23 @@ export function jogFeed(axis, feed, spu, sps = JOG_SPS[axis]) {
   if (f < 1) throw new Error(`$${100 + 'XYZ'.indexOf(axis)} is far too high (${spu}).`);
   return +f.toFixed(2);
 }
+
+// ---------- saved settings ----------
+// What this browser saved, made safe to use: numbers stored as text become numbers, a number out of
+// the Settings sheet's range is moved into it, and what is no number at all is left out, so the
+// default stands. Anything else (styles, switches, older versions' extras) passes through.
+const LIMITS = {
+  diameter: [20, 200], size: [10, 100], speed: [50, 3000], gap: [0.4, 5], penPress: [0, 3], tol: [0.01, 1],
+  offset: [-Infinity, Infinity], penUp: [-Infinity, Infinity], penDown: [-Infinity, Infinity], homeX: [-Infinity, Infinity],
+};
+export function cleanSettings(saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {};
+  const out = { ...saved };
+  for (const [k, [lo, hi]] of Object.entries(LIMITS)) {
+    if (!(k in out) || (k === 'homeX' && out[k] === null)) continue;
+    const v = typeof out[k] === 'string' ? parseFloat(out[k]) : out[k];
+    if (typeof v !== 'number' || !Number.isFinite(v)) delete out[k];
+    else out[k] = Math.min(hi, Math.max(lo, v));
+  }
+  return out;
+}
