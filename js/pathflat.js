@@ -148,6 +148,8 @@ export function flattenItems(items) {
   const pass = (tolOf, least) => {
     const out = [];
     for (const { d, m, color } of items) {
+      // squashed flat (scale 0): browsers draw nothing, so no stray dot either
+      if (!(Math.abs(m.a * m.d - m.b * m.c) > 1e-12 * (m.a ** 2 + m.b ** 2 + m.c ** 2 + m.d ** 2))) continue;
       for (const s of flattenPath(d, tolOf(Math.max(1e-12, Math.hypot(m.a, m.b, m.c, m.d))), least)) {
         const t = s.map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
         if (!t.every(p => Number.isFinite(p[0]) && Number.isFinite(p[1]))) continue;

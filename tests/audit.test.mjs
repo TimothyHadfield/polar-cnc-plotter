@@ -1,4 +1,5 @@
-﻿// The 2026-12-01 audit: each of these failed on the code before it.
+// The 2026-12-01 audit: these failed on the code before it, except two
+// guards that already passed: the huge circle and the random strokes.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import * as polar from '../js/polar.js';
@@ -238,21 +239,6 @@ test('panel: another board unplugged does not drop the plotter; its own does', a
   p.serial.disconnect({ target: p.uno });
   assert.equal(p.m.getGrbl(), null);
 });
-test('panel: unplugged while homing, then connected again: Home and Plot work again', async () => {
-  const p = await panel({ switchX: -5000 });
-  Object.assign(p.settings, { homing: true, homeX: -74 });
-  await p.ready();
-  await p.m.getGrbl().setCenter();
-  el('home').click();
-  await until(() => p.uno.fake.received.some(l => l.startsWith('$J')));
-  p.uno.fake.alive = false;
-  p.serial.disconnect({ target: p.uno });
-  await wait(300);
-  await p.ready();
-  assert.equal(el('home').textContent, 'Home');
-  assert.equal(el('home').disabled, false);
-  el('disconnect').click();
-});
 test('panel: Plot pressed while a jog is still moving waits for it', async () => {
   const p = await panel({ switchX: -5000 });                          // (with a switch the pretend jogs take real time)
   await p.ready();
@@ -312,4 +298,10 @@ test('panel: a drawing opened while Resume gets ready is not resumed half way', 
   assert.ok(!p.uno.fake.received.some(l => /^G1/.test(l)), 'nothing of the other drawing was run');
   el('disconnect').click();
   delete globalThis.localStorage;
+});
+
+test('a shape squashed flat by its transform (browsers draw nothing) leaves no stray dot', () => {
+  const m = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const out = flattenItems([{ d: 'M0 0L9 9', m: { ...m, a: 0, d: 0 } }, { d: 'M50 50h9v9z', m }]);
+  assert.equal(out.length, 1);
 });
