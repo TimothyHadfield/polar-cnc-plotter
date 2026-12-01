@@ -302,6 +302,6 @@ test('panel: a drawing opened while Resume gets ready is not resumed half way', 
 
 test('a shape squashed flat by its transform (browsers draw nothing) leaves no stray dot', () => {
   const m = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
-  const out = flattenItems([{ d: 'M0 0L9 9', m: { ...m, a: 0, d: 0 } }, { d: 'M50 50h9v9z', m }]);
+  const out = flat.flattenItems([{ d: 'M0 0L9 9', m: { ...m, a: 0, d: 0 } }, { d: 'M50 50h9v9z', m }]);
   assert.equal(out.length, 1);
 });
