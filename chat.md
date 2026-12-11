@@ -317,3 +317,12 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   jog, 2nd press "Pen moved to the center."; sim.html no exceptions.
 - **Open:** label "Set center" kept though it now mostly means "go to center" (Tim's wording call).
   Earlier today: print list + download links given; portfolio artifact (4 projects, visuals, prices).
+
+## 2026-12-11 · gear-drive questions (talk only, from the root manager chat)
+- **Asked:** "we aren't really using the teeth on the outside of the bearing at all?"; "what was the
+  point in putting a hole at the top of the platter all the way through?"; "Talk to me first don't
+  change anything"; stand-in's purpose; how to cut the rod; is UVU engineering open next week.
+- **Answered:** idler teeth unused (spare = $0 ball bearing); 623ZZ ×2 suggested (his money call);
+  push-out hole is 6.5 mm under pad, recommend ~1 mm skin on reprint; stand-in = 2nd support vs tilt;
+  hacksaw / cut-off wheel / bolt cutters. Artifact: Platter Gear Drive (claude.ai/artifact/GwcbHjgZ77DKzTWkPcv32Z).
+- **Built:** nothing. **Open:** (a)–(c) in progress.md Goal; Tim waits for printer access.

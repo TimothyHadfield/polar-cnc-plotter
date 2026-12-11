@@ -12,6 +12,14 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
    formulas: `docs/components.md`.
 
 ## Goal right now
+**2026-12-11: waiting for a 3D printer.** Tim: "I think I can't do much until I have access to a 3D
+printer." Talked only (Tim: "Talk to me first don't change anything"); nothing changed. Open questions
+for Tim from that talk: (a) buy two 623ZZ bearings (3×10×4) to replace the toothed idler + pink
+stand-in (money, his call; recommended over another idler 2-pack); (b) if the wheel is reprinted,
+close the 6.5 mm push-out hole with a ~1 mm skin (recommended) or drop it in a 623ZZ hub redesign;
+(c) rod cutting: hacksaw / rotary cut-off / bolt cutters + file; M3-bolt axle offered only as a
+fallback. UVU Print Lab (CS bldg room 704, email STL, $2 min) posts fall hours only; UVU is closed
+Dec 24–Jan 1 (uvu.edu/schedule/fall).
 **2026-11-15: everything Tim asked for is built and live (ee40a77), incl. the layout redesign
 (phone: bottom tabs Load/Adjust/Plot over a fixed 352 px panel, preview 179→307 px; laptop: panel
 "width − height" clamped 320–440 px with Load/Adjust/Plot sections; Settings in Drawing/Machine
