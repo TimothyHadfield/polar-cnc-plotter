@@ -8,7 +8,7 @@ import { setDirection, uprightPen, saveSetting } from './calibrate.js';
 import { loadDefaults, saveDefaults, capture, plotterOff, describe } from './defaults.js';
 import { home } from './home.js';
 import { plannedTimes, estimate, minutesText } from './progress.js';
-import { jobKey, loadResume, saveResume, makeRecord, rebase, restoreRefs, share } from './resume.js';
+import { jobKey, loadResume, saveResume, makeRecord, rebase, rescale, restoreRefs, share } from './resume.js';
 
 const $ = id => document.getElementById(id);
 
@@ -36,6 +36,8 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   $('consoleBox').hidden = false;
 
   let grbl = null, link = null, poll = 0, step = 1, running = false, paused = false;
+  // connecting: Connect is at work. starting: Plot / Resume is getting ready. stopping: Stop is at work
+  let connecting = false, starting = false, stopping = false, port = null, resuming = false, settling = false;
   // active: the plot being streamed ({ gcode, lines, from, head, pens, key, cum }); its line i is
   // line from + (i - head) of the whole drawing. resume: where a plot that ended early can pick up
   // (js/resume.js), kept in this browser so it outlasts a reload or a power cut.
@@ -86,7 +88,8 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     panel.classList.toggle('connected', on);
     $('run').hidden = !running;
     $('plotRow').hidden = running;
-    const busy = running || !on || !!homing;
+    const busy = running || starting || stopping || !on || !!homing;
+    $('connect').disabled = connecting;
     const bad = on ? badAxes(vals) : [];
     document.querySelectorAll('[data-jog],[data-pen],#setCenter').forEach(b => { b.disabled = busy || bad.includes(b.dataset.jog?.[0]); });
     // Home (the homing switch, Settings): the same button stops it
@@ -94,7 +97,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     if (hb) {
       hb.hidden = !getSettings().homing;
       hb.textContent = homing ? 'Stop' : 'Home';
-      hb.disabled = homing ? homing.stopped : busy || bad.includes('X');
+      hb.disabled = homing ? homing.stopped || starting && !resuming : busy || bad.includes('X');
     }
     const job = getJob();
     // Resume: an unfinished plot of this drawing (a different drawing keeps its record for later)
@@ -136,7 +139,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
       const d = doneLine();
       if (d > 0 && s.mpos && Date.now() - saved > 1000) {
         saved = Date.now();
-        resume = makeRecord(active.key, resumePoint(active.lines, d), active.lines.length, s);
+        resume = makeRecord(active.key, resumePoint(active.lines, d), active.lines.length, s, vals);
         saveResume(resume);
       }
     }
@@ -170,7 +173,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   function remember(drawnInRun) {
     if (!active) return;
     const drawn = toDrawing(drawnInRun), s = grbl?.status;
-    if (drawn > 0 && s?.mpos) resume = makeRecord(active.key, resumePoint(active.lines, drawn), active.lines.length, s);
+    if (drawn > 0 && s?.mpos) resume = makeRecord(active.key, resumePoint(active.lines, drawn), active.lines.length, s, vals);
     else if (drawn > 0 && resume?.key === active.key) resume = { ...resume, from: resumePoint(active.lines, drawn) };
     else if (!(drawn > 0) && active.from === 0 && resume?.key === active.key) resume = null;
     saveResume(resume);
@@ -188,6 +191,12 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   // the next Connect shows the list again (askPort), so a wrong remembered port is never a trap.
   let askPort = false;
   async function connect() {
+    if (connecting || grbl) return;              // a double click must not open the port twice
+    connecting = true;
+    refresh();
+    try { await open(); } finally { connecting = false; refresh(); }
+  }
+  async function open() {
     let picked = null;
     try {
       say('Connecting…');
@@ -195,7 +204,10 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
       else if (demo) link = new FakeGrbl({ lineMs: 16, moveTicks: 1, switchX: -74 });   // a homing switch 74 mm right of where the pen starts
       else {
         picked = await pickPort(navigator.serial, !askPort);
-        link = await openSerial(picked.port, () => lost());
+        let mine = null;
+        mine = await openSerial(picked.port, () => { if (link === mine) lost(); });   // an old link closing late is not this one
+        link = mine;
+        port = picked.port;
       }
       grbl = new Grbl(link, {
         onStatus: showStatus,
@@ -204,14 +216,18 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
           if (e === 'reset' && !grbl?.expectReset) rebaseNext = true;
           if (e === 'reset' && !running && !grbl?.expectReset) { say('The plotter restarted. Set center again.'); refresh(); }
           if (e === 'alarm') say(`Alarm: ${msg.replace(/^alarm \d+: /, '')}. Unlock with $X in the Settings console.`, true);
+          if (e === 'jobStop') stopPlot(msg);
           if (e === 'jobError') { setPaused(true); say(msg, true); refresh(); }
         },
       });
-      await grbl.ready();
+      const g = grbl, gone = () => { if (grbl !== g) throw new Error('The plotter was unplugged.'); };
+      await g.ready();
+      gone();
       askPort = false;
       rebaseNext = false;
       if (resume && grbl.status?.mpos) { resume = rebase(resume, grbl.status.mpos); saveResume(resume); }   // connecting restarted it
       await check();
+      gone();
       poll = setInterval(() => grbl?.realtime('?'), 250);
       if (sim?.atCenter?.()) {   // the simulator starts with the pen over the centre: no need to set it by hand
         await grbl.setCenter();
@@ -234,6 +250,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     try { v = await g.readSettings(); } catch {}
     if (grbl !== g) return;
     vals = v;
+    if (resume && v) { const r = rescale(resume, v); if (r !== resume) { resume = r; saveResume(r); } }
     if (v && !running) try { await penDirection(g); } catch (e) { log(e.message); }
     if (grbl !== g) return;
     // the first plotter with believable values sets the defaults (after that only Calibrate does)
@@ -261,9 +278,11 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     clearInterval(poll);
     if (running && grbl?.job) remember(grbl.drawnLines());   // unplugged mid-plot
     active = null;
-    const l = link;
-    grbl = null; link = null; vals = null; running = false; paused = false;
+    const l = link, g = grbl;
+    grbl = null; link = null; port = null; vals = null; running = false; paused = false;
+    if (homing) homing.stopped = true;
     onPen(null);
+    g?.close();          // anything still waiting for an answer ends now
     refresh();
     try { await l?.close(); } catch {}
   }
@@ -300,7 +319,8 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   // changed if you re-do calibration." Center known -> just move there. Lost (plotter restarted) and
   // a homing switch is measured -> find it again from the switch. Only with neither is it set here.
   $('setCenter').addEventListener('click', () => run((async () => {
-    const s = getSettings();
+    const s = getSettings(), g = grbl;
+    await g.settle();
     if (!grbl.center && s.homing && Number.isFinite(s.homeX) && !(await doHome())) return;
     if (grbl.center) {
       await grbl.goCenter(s.penUp);
@@ -360,12 +380,20 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   // ---------- plot ----------
   // from = 0: the whole drawing. from > 0: pick up a plot that ended early at that line.
   async function plot(from) {
-    const job = getJob();
-    if (!job || !grbl?.center || badAxes(vals).length) return;
+    const job = getJob(), g = grbl;
+    if (!job || !g?.center || badAxes(vals).length || running || starting || stopping) return;
+    // a jog still moving would refuse the first lines (units, mode, pen up)
+    starting = settling = true;
+    say('');
+    refresh();
+    try { await g.settle(); }
+    catch (e) { if (grbl === g) say(e.message, true); return; }
+    finally { starting = settling = false; refresh(); }
+    if (grbl !== g || !g.center) return;
     const all = gcodeLines(job.gcode);
     const lines = from ? resumeLines(all, from, getSettings().penUp) : all;
     const key = keyFor(job.gcode);
-    active = { gcode: job.gcode, lines: all, from, head: from ? RESUME_HEADER : 0, pens: penChanges(job.gcode), key, cum: plannedTimes(all, vals) };
+    const me = active = { gcode: job.gcode, lines: all, from, head: from ? RESUME_HEADER : 0, pens: penChanges(job.gcode), key, cum: plannedTimes(all, vals) };
     running = true; handledPause = -1; lastDone = null;
     t0 = Date.now(); pausedAt = 0; pausedMs = 0; saved = 0; setPaused(false);
     say('');
@@ -373,14 +401,16 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     grbl.lastJob = null;
     showProgress();
     try {
-      const res = await grbl.stream(lines, () => showProgress());
+      const res = await g.stream(lines, () => showProgress());
+      if (active !== me) return;
       if (resume?.key === key) { resume = null; saveResume(null); }
       say(res.errors.length ? `Done, ${res.errors.length} line(s) skipped.` : `Done in ${minutesText((Date.now() - t0) / 60000)}.`);
     } catch (e) {
+      if (active !== me) return;   // unplugged: drop() already tidied up and said so
       if (grbl?.lastJob) remember(grbl.lastJob.drawn);
       if (e.message !== 'Stopped.') say(e.message, true);
     }
-    if (!active) return;   // unplugged: drop() already tidied up
+    if (active !== me) return;
     running = false; setPaused(false); active = null;
     refresh();
     api?.draw();
@@ -388,35 +418,47 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   $('plot').addEventListener('click', () => plot(0));
   // Resume: find the carriage again (Home, or the center set by hand), put the platter's zero and
   // the pen's zero back from the record (js/resume.js), then the rest from the interrupted stroke.
-  let resuming = false;
   $('resumePlot').addEventListener('click', async () => {
     const rec = resumable();
-    if (!rec || !grbl || resuming) return;
-    const s = getSettings();
-    resuming = true;
+    if (!rec || !grbl || resuming || running || starting || stopping) return;
+    const s = getSettings(), g = grbl;
+    resuming = starting = true;
+    refresh();
     try {
       if (s.homing && Number.isFinite(s.homeX)) { if (!await doHome()) return; }
       else if (!grbl.center) { say('Put the pen over the center and press Set center, then Resume.'); return; }
-      await restoreRefs(grbl, rec);
-      plot(rec.from);
+      await g.settle();
+      const now = resumable();          // another drawing may have been opened while it was homing
+      if (grbl !== g) return;
+      if (!now || now.from !== rec.from) { say('The drawing changed. Press Resume again.', true); return; }
+      await restoreRefs(g, now);
+      starting = false;
+      plot(now.from);
     } catch (e) { say(e.message, true); }
-    finally { resuming = false; }
+    finally { if (starting && !settling) starting = false; resuming = false; refresh(); }
   });
   $('pause').addEventListener('click', () => {
+    if (!grbl || stopping) return;
     if (paused) { grbl.resume(); setPaused(false); say(''); } else { grbl.pause(); setPaused(true); }
     refresh();
   });
-  $('stop').addEventListener('click', async () => {
-    $('stop').disabled = true;
+  // Stop: hold, empty GRBL's buffers, lift the pen. why: what to say when the app itself stopped it.
+  async function stopPlot(why = '') {
+    const g = grbl;
+    if (!g || stopping) return;
+    stopping = true;
+    $('stop').disabled = $('pause').disabled = true;
     try {
-      const kept = await grbl.stop();
-      await grbl.send(`G90 G0 Z${getSettings().penUp}`);
-      say(kept ? 'Stopped. Pen lifted.' : 'Stopped. Position was lost: set center again.');
-    } catch (e) { say(e.message, true); }
-    $('stop').disabled = false;
+      const kept = await g.stop();
+      await g.send(`G90 G0 Z${getSettings().penUp}`);
+      say(why || (kept ? 'Stopped. Pen lifted.' : 'Stopped. Position was lost: set center again.'), !!why);
+    } catch (e) { if (grbl === g) say(e.message, true); }
+    stopping = false;
+    $('stop').disabled = $('pause').disabled = false;
     running = false; setPaused(false);
     refresh();
-  });
+  }
+  $('stop').addEventListener('click', () => stopPlot());
 
   // ---------- console (in Settings) ----------
   $('cmdForm').addEventListener('submit', e => {
@@ -431,9 +473,22 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   });
 
   $('connect').addEventListener('click', connect);
-  $('disconnect').addEventListener('click', () => { drop(); say(''); });
+  // Disconnect never leaves the plotter moving, or the pen down in the middle of a plot
+  let leaving = false;
+  $('disconnect').addEventListener('click', async () => {
+    if (leaving) return;
+    leaving = true;
+    const g = grbl;
+    if (homing) homing.stopped = true;
+    if (running || stopping) {
+      await stopPlot();
+      for (const until = Date.now() + 8000; stopping && Date.now() < until;) await new Promise(r => setTimeout(r, 50));
+    } else g?.realtime('\x85');
+    leaving = false;
+    if (grbl === g) { drop(); say(''); }
+  });
   window.addEventListener('beforeunload', e => { if (running) { e.preventDefault(); e.returnValue = ''; } });
-  if (!demo) navigator.serial.addEventListener('disconnect', () => lost());
+  if (!demo) navigator.serial.addEventListener('disconnect', e => { if (e.target === port) lost(); });   // another board's plug is not ours
 
   refresh();
   return { refresh, getGrbl: () => grbl, say, doneLine, check };

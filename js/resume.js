@@ -31,8 +31,20 @@ export function saveResume(rec, store = globalThis.localStorage) {
 
 // A record: { key, from, total, wpos, mpos, lost }. wpos and mpos were read at the same moment, so
 // mpos − wpos is the work offset (center X, platter zero Y, pen zero Z) in the plotter's counts.
-export function makeRecord(key, from, total, status) {
-  return { key, from, total, wpos: status.wpos.slice(0, 3), mpos: status.mpos.slice(0, 3), lost: false };
+export function makeRecord(key, from, total, status, vals) {
+  const spu = stepsOf(vals);
+  return { key, from, total, wpos: status.wpos.slice(0, 3), mpos: status.mpos.slice(0, 3), lost: false, ...(spu && { spu }) };
+}
+
+const stepsOf = vals => { const s = [100, 101, 102].map(n => vals?.[n]); return s.every(v => v > 0) ? s : null; };
+// Positions are counted in steps: after a new $100-$102 (Calibrate, Restore defaults) the same spots
+// read differently, so the record's positions follow. The same record when nothing changed.
+export function rescale(rec, vals) {
+  const spu = stepsOf(vals);
+  if (!spu || rec.spu?.every((v, i) => v === spu[i])) return rec;
+  if (!rec.spu) return { ...rec, spu };          // a record from before this was kept
+  const k = a => a.map((v, i) => v * rec.spu[i] / spu[i]);
+  return { ...rec, wpos: k(rec.wpos), mpos: k(rec.mpos), spu };
 }
 
 // The plotter restarted (power cut, reconnect): its counts start again at `mpos`, where the

@@ -11,6 +11,7 @@ import { initText } from './text.js';
 import { initPatterns } from './patterns.js';
 import { initSketch } from './sketch.js';
 import { HANDOFF, pack, unpack } from './handoff.js';
+import { cleanSettings } from './safe.js';
 import { initLayout } from './layout.js';
 
 const $ = id => document.getElementById(id);
@@ -25,7 +26,7 @@ const SHADE = { spiral, hatch, stipple, lines: linePortrait };   // styles whose
 // penPress: mm a spring pen holder presses past the touch point (Calibrate's Pen height)
 // homing / homeX: the homing switch is fitted / where it is, mm from the center (js/home.js)
 let settings = { ...DEFAULTS, showTravel: false, gap: 1.2, zFlip: true, penPress: 0, homing: false, homeX: null };
-try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+try { Object.assign(settings, cleanSettings(JSON.parse(localStorage.getItem(KEY) || '{}'))); } catch {}
 if (!STYLES.includes(settings.style)) settings.style = settings.center ? 'center' : 'outline';   // old Centerlines switch
 delete settings.center;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch {} };

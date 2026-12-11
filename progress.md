@@ -11,6 +11,18 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
    `docs/archive/progress-2026-10-27.md` and the other files in `docs/archive/`. Parts + `$`
    formulas: `docs/components.md`.
 
+## Audit 2026-12-01 (software only; nothing run on the machine)
+- `tests/audit.test.mjs` (SVG-to-pen, Resume, serial, fake-port panel tests). Polar core was sound (0.055 mm
+  worst in 6,000 random strokes); the SVG reader was not (a tiny shape on a big page was off 12 mm, now < 0.15).
+- `flattenItems` (pathflat.js): tolerance from the drawing's own size. svg.js expands `<use>` and skips invisible
+  shapes (fill + stroke none). `clipInner` decides by midpoints. `cleanSettings` (safe.js) on load.
+- grbl.js: `close()`, `settle()`; a refused pen lift / travel / header line = `jobStop` (stop, then Resume); only
+  a refused G1 may be skipped. Stop keeps the pen zero. Resume records carry `spu` and follow a new `$100`-`$102`.
+- **Suspicions left alone (check by hand):** (a) GRBL 1.1 may not refresh its own parser position after a
+  `$100`/`$101` change, so the next one-axis move could turn the other axis: after Calibrate, Disconnect + Connect
+  + Set center before plotting. (b) Drawing width 180-200 goes past r 92 (clamp ring); app has no travel limit.
+  (c) Pen up = Pen down is accepted and would drag. (d) A recoverable serial error is treated as unplugged.
+
 ## Goal right now
 **2026-12-11: waiting for a 3D printer.** Tim: "I think I can't do much until I have access to a 3D
 printer." Talked only (Tim: "Talk to me first don't change anything"); nothing changed. Open questions
