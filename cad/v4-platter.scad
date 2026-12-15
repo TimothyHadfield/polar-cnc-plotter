@@ -12,7 +12,10 @@
 //                                (3.75 : 1, same numbers as cad/gear-reduction.scad).
 //            drive = "direct"  "single gear" = the motor shaft turns the wheel itself, as V2/V3 do
 //                                (Claude's reading of "single gear").
-//            support = "slide" (recommended, $0) or "bb" (a 6 mm ball in a cup on each support).
+//            support = "slide" (gear default, $0), "bb" (a 6 mm ball in a cup on each support), or
+//                      "stops" (DIRECT only, its default): the wheel rides on the motor's own ball
+//                      bearings through the tight D-bore, as on V2/V3 (Tim: it turns great); the 3 pads
+//                      sit 0.3 mm BELOW the track and only touch when the pen or a hand tips the rim.
 //            center_y below = where the platter centre is; it must match the real pen line.
 // openscad -D 'part=\"v4_base\"' -D 'drive=\"direct\"' cad/v4-platter.scad   (parts: bottom of file)
 //
@@ -80,6 +83,9 @@
 // Direct: 1 motor into its pocket, plug toward the Uno (+x notch), hooks click.  2 wedge into the -x
 //           gap, press down firmly.  3 wheel's D-bore onto the shaft (turn until the flat lines up),
 //           press down until it sits on the 3 pads.  4 pad, paper, clamp ring.
+//         stops: in step 3 lay 3 layers of printer paper (~0.3 mm) on each of the 3 pads, press the wheel
+//           down onto them, pull the paper out: the tight D-bore holds that height (the bore has 2.2 mm
+//           spare above the shaft tip, so motor/screw-head tolerances don't matter).
 // Then in the app: Calibrate -> Find center (center gap), and for gear Calibrate turn test
 // ($101 x 3.75 = 16.667 steps/degree at 1/8, same as gear-reduction.scad).
 //
@@ -87,14 +93,31 @@
 //               | gear (double)                              | direct (single)
 // parts         | base, wheel, wedge; pulley + belt (owned)  | base, wheel, wedge
 // angle step    | 3.75x finer (0.06 deg/step at 1/8)        | 0.225 deg/step at 1/8 (0.35 mm at r 90)
-// torque margin | ~3x dry, ~6-8x greased (below)             | ~1x DRY (pads must be greased), ~2x greased
+// torque margin | ~3x dry, ~6-8x greased (below)             | stops ~4-5x; slide ~1x dry, ~2x greased
 // backlash      | belt teeth + stretch, small; the motor is  | D-bore on the shaft (Tim's proven collar
 //               | clamped on the wedge, no play              | fit, "the D-flat alone is perfect")
 // centring      | spindle, part of the base (+-0.25 radial)  | shaft in a wedged pocket (+-0.1)
 // set-up        | belt tension with the wedge (once)         | nothing to adjust
 // print (solid) | base 262 cm3 + wheel 376 + wedge 3.5        | base 235 + wheel 361 + wedge 3.5
-// Claude's pick: GEAR + slide. Direct only if its pads are greased; it has little torque to spare now
-// that the wheel slides instead of turning in the motor's ball bearings.
+// Claude's pick: GEAR + slide. Direct + SLIDE has little torque to spare (the wheel slides instead of
+// turning in the motor's ball bearings), which is why direct defaults to STOPS: nothing slides, the
+// motor only sees pen drag (~2.7 Ncm -> ~4-5x margin), and the pads cap the tip at 0.3 mm.
+// STOPS (direct): wheel height and level come from the motor shaft, as V2/V3; the pads are a safety
+//   net. Tip until pad A touches (measured, chk_tilt_*): 0.179 deg -> 0.28 mm at the pen (r 90),
+//   0.32 at the wheel rim (r 102.5), 0.33 at the clamp ring (r 104.2). NOT verified: the motor's
+//   rotor end play (a wave washer, typically ~0.1-0.2 ASSUMED) lets the pen push the whole wheel down
+//   by that much, using up part of the 0.3 gap; if the pads then rub, set the paper shim at 4 layers.
+//
+// STICK-SLIP (reasoned): PLA on PLA grips harder at rest than while sliding (static mu > kinetic), so at
+//   the slow platter speeds of drawing a sliding pad can stick, the motor winds up, then it jumps:
+//   a jerky angle. How big depends on how springy the drive is: direct = the stepper's own stiffness
+//   (~10 N.m/rad ASSUMED) -> a 0.03 N.m friction jump moves the wheel ~0.003 rad = ~0.3 mm at r 90:
+//   VISIBLE. Gear = 3.75^2 x stiffer at the wheel, softened by belt stretch (~60 N.m/rad overall) ->
+//   ~0.05 mm: below the pen line width. Grease narrows the static/kinetic gap a lot. bb does NOT fully
+//   avoid it: the ball rolls on the wheel's track but slides in its cup (steel on greased PLA: lower
+//   and steadier friction than PLA on PLA, so less stick-slip, but still a sliding contact). Only
+//   STOPS avoids it outright (nothing slides in normal running). Hence: gear + slide (greased) is fine;
+//   direct must not slide -> stops.
 //
 // ======================================================================= SUPPORT OPTIONS (reasoned)
 // slide (recommended): PLA pad on the PLA track. mu ~0.3 dry, ~0.1 greased (ASSUMED, textbook PLA
@@ -144,13 +167,17 @@
 // chk_wheel_belt, chk_wheel_wedge, chk_belt_base, chk_pulley_base, chk_motor_base, chk_wedge_base,
 // chk_wedge_motor, chk_wheel_stands (+ swept clamp ring), chk_shaft_bore (direct), bb: chk_wheel_base,
 // chk_ball_base. NOT EMPTY as they must be: chk_pads_touch (envelope 0.2 low hits the 3 pads),
-// chk_balls_touch (bb). Caught and fixed on the way: the wedge wall's foot 2 mm into the motor at the
+// chk_balls_touch (bb). Direct + stops (same day): all of the direct checks EMPTY again, plus
+// chk_stops_gap EMPTY (gap >= 0.25 at rest), chk_tilt_clear EMPTY at 0.95 x the touch angle,
+// chk_tilt_touch NOT EMPTY at 1.05 x (so the 0.179 deg / 0.32 mm rim drop is measured to +-5 %),
+// chk_pads_touch (0.3 low) NOT EMPTY. Caught and fixed on the way: the wedge wall's foot 2 mm into the motor at the
 // closest belt setting (wedge thin end 2 -> 4.3).
 
 include <printed-frame.scad>       // read-only: frame_base pieces, platter_wheel, clamp_ring, stands
 part    = "v4_assembly";
 drive   = "gear";                  // "gear" | "direct"
-support = "slide";                 // "slide" | "bb"
+support = drive == "direct" ? "stops" : "slide";   // "slide" | "bb" | "stops" (direct only; its default)
+v4_stops_gap = 0.3;                // stops: pads this far BELOW the wheel's track (wheel rides on the shaft)
 
 // Platter centre front-back. = pen_y in printed-frame.scad (3.0), the MODEL's pen line, never measured
 // on the machine. CHECK AGAINST THE REAL PEN BEFORE PRINTING: put the pen tip down, measure from the
@@ -295,15 +322,16 @@ module v4_pillar(top) {
 v4_bb_open = 5.7;                                       // cup mouth: the ball snaps past 0.15 a side
 v4_bb_c    = v4_W - v4_ball / 2;                        // ball centre
 v4_bb_top  = v4_bb_c + sqrt(pow((v4_ball + 0.3) / 2, 2) - pow(v4_bb_open / 2, 2));   // pillar top for bb
-module v4_pad_cut() {   // grease ring on a slide pad, or the ball cup
+v4_pad_top = support == "bb" ? v4_bb_top : support == "stops" ? v4_W - v4_stops_gap : v4_W;
+module v4_pad_cut() {   // grease ring on a slide pad / stop, or the ball cup
   if (support == "bb") {
     translate([0, 0, v4_bb_c]) sphere(d = v4_ball + 0.3, $fn = 48);
     translate([0, 0, v4_bb_c - v4_ball / 2 - 0.8]) cylinder(d = 2.5, h = 1, $fn = 16);   // grease well
   } else
-    translate([0, 0, v4_W - 0.8]) difference() { cylinder(r = 4, h = 1, $fn = 48); translate([0, 0, -1]) cylinder(r = 3, h = 3, $fn = 48); }
+    translate([0, 0, v4_pad_top - 0.8]) difference() { cylinder(r = 4, h = 1, $fn = 48); translate([0, 0, -1]) cylinder(r = 3, h = 3, $fn = 48); }
 }
 module v4_supports() {
-  for (p = v4_pads) translate(v4_polar(p[0], p[1])) v4_pillar(support == "bb" ? v4_bb_top : v4_W);
+  for (p = v4_pads) translate(v4_polar(p[0], p[1])) v4_pillar(v4_pad_top);
   translate(v4_polar(v4_stop[0], v4_stop[1])) cylinder(d = v4_pad_d, h = v4_W - v4_stop_gap, $fn = 48);   // straight: 6 mm from the front edge
 }
 module v4_supports_cut() for (p = v4_pads) translate(v4_polar(p[0], p[1])) v4_pad_cut();
@@ -486,7 +514,22 @@ module chk_shaft_bore()   if (drive == "direct") intersection() {   // flats lin
 module chk_wheel_base()   intersection() { v4_wheel_at(); v4_base(); }
 module chk_ball_base()    intersection() { v4_balls(); v4_base(); }                     // bb: ball free in its cup
 module chk_balls_touch()  intersection() { v4_wheel_at(-0.2); v4_balls(); }             // bb: NOT empty (balls carry the wheel)
-module chk_pads_touch()   intersection() { v4_wheel_at(-0.2); v4_base(); }   // NOT empty: the 3 pads (6 pieces: grease ring)
+module chk_pads_touch()   intersection() { v4_wheel_at(support == "stops" ? -0.3 : -0.2); v4_base(); }   // NOT empty: the 3 pads (grease ring splits each)
+// stops: the wheel hangs on the shaft; pads 0.3 low. Envelope (0.05 oversize) lowered 0.2 must still clear
+// them, i.e. the real gap is >= 0.25 at rest.
+module chk_stops_gap()    if (support == "stops") intersection() { v4_wheel_at(-0.2); v4_base(); }
+// stops, tipped: the real wheel (the part over pad A only) turned about a horizontal line through the
+// shaft at the motor's front bearing (face, z v4_mface), -x side down, against pad A alone.
+// Touch angle by geometry: the track's lowest point over the pad is at x -96 (pad r 84..96).
+v4_piv    = v4_mface;
+v4_tip_a  = asin(v4_stops_gap / 96);           // 0.179 deg
+module v4_tilted(a) translate([0, center_y, v4_piv]) rotate([0, -a, 0]) translate([0, 0, v4_W - v4_piv])
+  intersection() { v4_wheel(); translate([-110, -15, -1]) cube([35, 30, 5]); }
+module v4_padA() translate(v4_polar(v4_pads[0][0], v4_pads[0][1])) difference() { v4_pillar(v4_pad_top); v4_pad_cut(); }
+module chk_tilt_clear()   if (support == "stops") intersection() { v4_tilted(0.95 * v4_tip_a); v4_padA(); }   // EMPTY
+module chk_tilt_touch()   if (support == "stops") intersection() { v4_tilted(1.05 * v4_tip_a); v4_padA(); }   // NOT empty
+echo(str("V4 stops: touch angle ", v4_tip_a, " deg; drop at r 90 (pen) ", 90 * sin(v4_tip_a),
+         ", wheel rim r ", bead_out, " ", bead_out * sin(v4_tip_a), ", clamp ring r ", cr_out, " ", cr_out * sin(v4_tip_a)));
 module chk_wheel_motor()  intersection() { v4_wheel_at(); union() for (m = v4_mchk) { v4_motor(m); if (drive == "gear") v4_pulley(m); } }
 module chk_wheel_belt()   if (drive == "gear") intersection() { v4_wheel_at(); union() for (m = v4_mchk) v4_belt(m); }
 module chk_wheel_wedge()  intersection() { v4_wheel_at(); union() for (m = v4_mchk) v4_wedge(m); }
@@ -526,3 +569,6 @@ if (part == "chk_wedge_base")   chk_wedge_base();
 if (part == "chk_wedge_motor")  chk_wedge_motor();
 if (part == "chk_wheel_stands") chk_wheel_stands();
 if (part == "chk_pulley_base")  chk_pulley_base();
+if (part == "chk_stops_gap")    chk_stops_gap();
+if (part == "chk_tilt_clear")   chk_tilt_clear();
+if (part == "chk_tilt_touch")   chk_tilt_touch();
