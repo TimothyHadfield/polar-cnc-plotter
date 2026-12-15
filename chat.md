@@ -326,3 +326,13 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   push-out hole is 6.5 mm under pad, recommend ~1 mm skin on reprint; stand-in = 2nd support vs tilt;
   hacksaw / cut-off wheel / bolt cutters. Artifact: Platter Gear Drive (claude.ai/artifact/GwcbHjgZ77DKzTWkPcv32Z).
 - **Built:** nothing. **Open:** (a)–(c) in progress.md Goal; Tim waits for printer access.
+
+## 2026-12-15 · full design review + V4 proposals (new files only)
+- **Asked:** "a full analysis of our project and see what parts of the design can be improved ...
+  Don't make permanent changes yet ... make a double gear version and a single gear version, both
+  having the platter motor holder and whatnot printed with the base plate." Pain points: carriage
+  belt band, flimsy stand joint, platter not self-centred, platter wobble, cutting the rod.
+- **Built (agents in worktrees, merged):** `docs/design-review-2026-12-15.md`; `cad/v4-frame.scad`
+  (gib lock, belt bridge; dd076b7, 4591ab9); `cad/v4-platter.scad` (gear/direct bases, no rod,
+  no screws; fd8bfa2, 1335565 stops for direct). All clash checks EMPTY.
+- **Open:** the 4 decisions in the review's §10; nothing existing changed or approved.

@@ -24,6 +24,15 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
   (c) Pen up = Pen down is accepted and would drag. (d) A recoverable serial error is treated as unplugged.
 
 ## Goal right now
+**2026-12-15: full design review done; V4 proposals waiting on Tim's approval.** Tim: "Don't make
+permanent changes yet ... make sure our old design is kept until I approve something." Review:
+`docs/design-review-2026-12-15.md` (pros/cons per part, past mistakes, caliper list, §10 = 4
+decisions for Tim). New files only, nothing existing changed: `cad/v4-frame.scad` (stand gib lock +
+belt bridge with wedge tensioner, STLs `build/v4/stl/`), `cad/v4-platter.scad` (base with motor
+pocket printed in; `drive` gear|direct, `support` slide|bb|stops; direct defaults to stops).
+"Single gear" was read as direct drive (told Tim). Decisions open: gear vs direct (Claude: gear +
+slide pads), stand gib reprint, belt bridge, buy switch/fuse/XH cables (~$15–30). NOT verified: no
+slice of the V4 bases (Bambu CLI refused presets), center_y 3.0 unmeasured, motor end play.
 **2026-12-11: waiting for a 3D printer.** Tim: "I think I can't do much until I have access to a 3D
 printer." Talked only (Tim: "Talk to me first don't change anything"); nothing changed. Open questions
 for Tim from that talk: (a) buy two 623ZZ bearings (3×10×4) to replace the toothed idler + pink
