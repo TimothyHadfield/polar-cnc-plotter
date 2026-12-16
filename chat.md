@@ -336,3 +336,8 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   (gib lock, belt bridge; dd076b7, 4591ab9); `cad/v4-platter.scad` (gear/direct bases, no rod,
   no screws; fd8bfa2, 1335565 stops for direct). All clash checks EMPTY.
 - **Open:** the 4 decisions in the review's §10; nothing existing changed or approved.
+- **Viewer (12-15/16):** "make an artifact that visualizes the changes"; first static page was "poor
+  and doesn't help me much at all" -> interactive three.js viewer (811bdc3), then GLTFLoader data:
+  error fixed by repacking to GLB in the page (b5cbe0d); verified headless with a CSP-meta copy at
+  phone + laptop width. 12-16: Tim asked about pad wear on the gear platter and what the gib does
+  (explained; nothing changed).

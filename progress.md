@@ -33,6 +33,12 @@ pocket printed in; `drive` gear|direct, `support` slide|bb|stops; direct default
 "Single gear" was read as direct drive (told Tim). Decisions open: gear vs direct (Claude: gear +
 slide pads), stand gib reprint, belt bridge, buy switch/fuse/XH cables (~$15–30). NOT verified: no
 slice of the V4 bases (Bambu CLI refused presets), center_y 3.0 unmeasured, motor end play.
+3D comparison viewer (today vs V4: platter gear/direct, stand gib, belt bridge; explode, cut, tilt):
+artifact https://claude.ai/artifact/E58B9diLyUaf9LP1oGdG3n (private), source `docs/v4-viewer.html`,
+scenes from `python tools/make-v4-viewer.py` (venv `C:/Users/timha/AppData/Local/Temp/claude/venv3d2`,
+trimesh) then embedded glTF `.json` (artifact refuses `.glb`; the page repacks them to GLB because the
+artifact CSP blocks `data:` fetches). 2026-12-16 Tim asked: wear/friction of gear platter on pads, and
+what the gib is for (answered in chat; no change).
 **2026-12-11: waiting for a 3D printer.** Tim: "I think I can't do much until I have access to a 3D
 printer." Talked only (Tim: "Talk to me first don't change anything"); nothing changed. Open questions
 for Tim from that talk: (a) buy two 623ZZ bearings (3×10×4) to replace the toothed idler + pink
