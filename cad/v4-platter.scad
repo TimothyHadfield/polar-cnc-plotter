@@ -8,10 +8,25 @@
 // more bolts/screws", "I don't want the motor to fall through ... no solid holes through the base
 // plate", wire guides for the Y (platter) motor cord.
 //
+//
+// ===================================================================== 2026-12-16: TIM'S VERDICT
+// "I'm not sure why you changed the direct design. Our old design with the solid little connector piece
+// to the motor and the hex indent was a great design and had virtually zero wobble. I also don't know why
+// you did the motor wedge design. our old motor cage design was great."
+// -> drive = "direct" below is REJECTED (Tim 2026-12-16). The single-gear version is TODAY's build:
+//    cad/printed-frame.scad frame_base (motor_cage) + shaft_collar + platter_wheel (hex taper socket),
+//    unchanged. The direct code here is kept (nothing is deleted) but is not a V4 option.
+// -> the WEDGE is REJECTED for both drives. GEAR (the only V4 drive) now holds the motor in an old-style
+//    CAGE: walls printed with the base, a separate flat roof on 4 pins, the motor hanging from the roof by
+//    its own 4 M3 face screws in slots, slid +-3 along the belt line for belt tension (as today's cage
+//    and gr_roof). Everything else of V4 gear (3 pads, tracks, 16 mm spindle, clips, outline) is kept.
+//    Text below that describes the wedge / pocket / hooks / direct is the 12-15 proposal, kept for the
+//    record; where it differs, this block and the PARTS / ASSEMBLY / CLASH CHECKS sections win.
+//
 // Switches:  drive = "gear"   16T metal pulley on the motor -> 60T ring on the wheel, his 220 mm loop
-//                                (3.75 : 1, same numbers as cad/gear-reduction.scad).
-//            drive = "direct"  "single gear" = the motor shaft turns the wheel itself, as V2/V3 do
-//                                (Claude's reading of "single gear").
+//                                (3.75 : 1, same numbers as cad/gear-reduction.scad). THE V4 DRIVE.
+//            drive = "direct"  REJECTED 2026-12-16 (see above). Was: the motor shaft turns the wheel
+//                                itself through a D-bore, motor wedged in a pocket.
 //            support = "slide" (gear default, $0), "bb" (a 6 mm ball in a cup on each support), or
 //                      "stops" (DIRECT only, its default): the wheel rides on the motor's own ball
 //                      bearings through the tight D-bore, as on V2/V3 (Tim: it turns great); the 3 pads
@@ -38,7 +53,8 @@
 //    the wheel: no rod, nothing to cut, the base itself centres the platter. Direct = the motor shaft
 //    is the spindle; the motor sits in a pocket of the base and a wedge pushes it against the pocket's
 //    +x wall, so the shaft always lands on the same spot.
-// 4. MOTOR HOLDER printed with the base: an open-top pocket with a 1.2 mm floor (no hole through the
+// 4. [12-15 proposal, WEDGE REJECTED 12-16: gear now uses the cage, see the verdict block and PARTS.]
+//    MOTOR HOLDER printed with the base: an open-top pocket with a 1.2 mm floor (no hole through the
 //    base; the motor can't drop out), two snap hooks over the motor's face edge (it can't be lifted
 //    out by accident), a notch for the plug, and ONE printed wedge:
 //      gear:   the wedge sits between the motor and the pocket's wheel-side wall; pushing it down moves
@@ -56,30 +72,46 @@
 // ======================================================================= HEIGHTS (world, base top = 0)
 // Platter face v4_top = plate_top + raise = 68.0 = where the wheel is TODAY with collar 3 and in
 // cad/gear-reduction.scad (W 49.0). (The V3 model's plate_top 65.5 is 2.5 lower; the real build was
-// already at 68.) Stands, rods and carriage do not change. Motor sits on the pocket floor (z -4.8):
-// face 33.8, shaft tip 57.3 (shaft 23.5, listing). Gear: pulley 36.3..52.3 (hub up), belt centre 40.8,
-// 60T ring teeth 37.3..44.3, wheel underside 49.0, groove in the wheel underside r 58.5..83 up to 58.8
-// for the pulley and shaft tip.
+// already at 68.) Stands, rods and carriage do not change.
+// GEAR (12-16, cage; = gear-reduction.scad's stack exactly, read from its echo): pocket floor -4.8, motor
+// body -3.8 (hangs 1.0 over the floor), face 34.2 = wall tops = roof underside, roof top 40.2, pulley
+// 40.7..56.7 (hub up, 0.5 over the roof), belt 42.2..48.2 (centre 45.2), 60T ring teeth 41.7..48.7, ring
+// bottom 39.7, wheel underside 49.0, shaft tip 57.7, groove in the wheel underside r 58.5..83 up to 59.2.
+// (direct, rejected: motor on the pocket floor, face 33.8, tip 57.3.)
 //
 // ======================================================================= PARTS
-// Gear:   PRINT v4 base_gear, wheel_gear, wedge (+ today's clamp ring, unchanged).
-//         OWNED: platter NEMA 17, one 16T aluminium pulley (he has 5), one 220 mm GT2 loop (he has 2).
-//         NO LONGER NEEDED: 3 mm rod (no cutting), idler + stand-in, sled, roof, 4 M3x8 + nuts,
-//         collar 3, motor face screws.
-// Direct: PRINT v4 base_direct, wheel_direct, wedge (+ clamp ring).  OWNED: platter NEMA 17.
+// Gear (12-16): PRINT v4 base_gear (walls of the motor cage printed with it, 4 pins on top),
+//         wheel_gear, roof_gear (separate flat print, top face down, no supports) + today's clamp ring.
+//         OWNED: platter NEMA 17 + its 4 M3 face screws (as in today's cage), one 16T aluminium pulley
+//         (he has 5), one 220 mm GT2 loop (he has 2).
+//         NO LONGER NEEDED: 3 mm rod (no cutting), idler + stand-in, sled, sled's 4 M3x8 + nuts, collar 3.
+//         Cage: walls front + wheel side 5 thick (pins), outer 4, BACK OPEN (plug/cord side) up to the
+//         roof; pocket under the motor with a 1.2 floor (no hole through). Roof 6 thick: shaft slot 8,
+//         boss channel 23.5 x 3 deep, 4 screw slots 3.4 with heads sunk 3.5 (d 6.5), all +-3 along the
+//         belt line; 4 holes 3.4 for the 3 mm pins. Why separate: printed with the walls the roof is a
+//         ~51 x 48 mm bridge full of holes (gr_roof, 11-16: Bambu filled the cage with support).
+//         Wedge: REJECTED (Tim 12-16), not printed (build/v4/stl/wedge.stl is the old proposal).
+// Direct: REJECTED 12-16 (single gear = today's printed-frame.scad build). Was: base_direct,
+//         wheel_direct, wedge.
 // Both:   a dab of grease on the 3 pads / in the cups (any grease or petroleum jelly; ASSUMED on hand).
 // bb:     + 3 balls 6 mm (steel, or airsoft BBs; +1 spare). NOT owned as far as the notes say.
 //
 // ======================================================================= ASSEMBLY (no tools except
 // the pulley's own set-screw key in the gear version)
-// Gear:   1 pulley onto the shaft, hub up, lower flange ~0.5 above the motor's round boss, set screw on
-//           the flat.  2 motor into its pocket, plug toward the back notch, push down until both hooks
-//           click over its face.  3 cord into the clips (push it under each L-hook from alternate
-//           sides).  4 belt over the wheel's 60T ring; lower the wheel onto the spindle, hooking the
-//           belt over the pulley; it settles on the 3 pads.  5 wedge (fin up) into the gap between the
-//           motor and the pocket's wheel-side wall; press it down (finger or screwdriver from the front
-//           left, under the rim) until the belt is snug.  6 pad, paper, clamp ring as today.
-//         Apart: lift the wheel, pull the wedge up by its fin, push the hooks out, lift the motor.
+// Gear (12-16, cage):  1 motor onto the roof's underside, plug toward the roof's open back edge, 4 face
+//           screws loosely through the slots (screwdriver from the top).  2 pulley onto the shaft from
+//           above, hub up, lower flange ~0.5 over the roof, set screw on the flat.  3 roof onto the walls
+//           (4 pins into its holes), motor hanging into the cage; cord out the open back into the clips
+//           (push it under each L-hook from alternate sides).  4 belt over the wheel's 60T ring; lower the
+//           wheel onto the spindle, hooking the belt over the pulley; it settles on the 3 pads.
+//           5 belt tension: the 4 screws are snug (the motor slides only under a firm push); reach in
+//           from the open back and push the motor body away from the wheel until the belt is taut;
+//           the screws' friction holds it.  6 pad, paper, clamp ring as today.
+//           OPEN POINT (same in gr_roof, never printed): the screw heads lie under the wheel (r 57 and
+//           87 from the centre), so they cannot be TIGHTENED with the wheel on; only "snug + push"
+//           works. NOT verified that snug screws hold ~10 N of belt pull.
+//         Apart: lift the wheel off, lift the roof off the pins with the motor hanging on it.
+// [Direct, REJECTED 12-16:]
 // Direct: 1 motor into its pocket, plug toward the Uno (+x notch), hooks click.  2 wedge into the -x
 //           gap, press down firmly.  3 wheel's D-bore onto the shaft (turn until the flat lines up),
 //           press down until it sits on the 3 pads.  4 pad, paper, clamp ring.
@@ -89,7 +121,8 @@
 // Then in the app: Calibrate -> Find center (center gap), and for gear Calibrate turn test
 // ($101 x 3.75 = 16.667 steps/degree at 1/8, same as gear-reduction.scad).
 //
-// ======================================================================= GEAR vs DIRECT
+// ======================================================================= GEAR vs DIRECT (12-15 comparison;
+// direct is REJECTED 12-16, gear's "wedge" rows now read "cage + roof, motor's own 4 screws")
 //               | gear (double)                              | direct (single)
 // parts         | base, wheel, wedge; pulley + belt (owned)  | base, wheel, wedge
 // angle step    | 3.75x finer (0.06 deg/step at 1/8)        | 0.225 deg/step at 1/8 (0.35 mm at r 90)
@@ -161,7 +194,20 @@
 // NOT verified: everything about the real fit; print flatness of the track; wedge holding under motor
 // vibration; hook stiffness; friction numbers; no slicer run (Bambu CLI refused the flattened presets
 // with a plain STL), so "no supports" is from the geometry: every overhang is <= 45 deg or <= 1.3 mm.
+// 12-16 cage: cage walls are plain vertical walls with an open top, the roof prints flat top face down
+// (every hole and the boss channel open upward): no supports by geometry, no slicer run. NOT verified:
+// pin fit (3.0 pin in a 3.4 hole, gr_roof's numbers, unprinted), snug screws holding the belt tension.
 //
+// CLASH CHECKS 2026-12-16, GEAR WITH THE CAGE (OpenSCAD 2021.01 CGAL, motor at BOTH ends of its +-3 slot
+// travel, slide support): EMPTY: chk_env, chk_wheel_base (incl. cage walls + pins), chk_wheel_motor
+// (+ pulley), chk_wheel_belt, chk_wheel_roof, chk_belt_base (belt vs base + roof), chk_pulley_base,
+// chk_pulley_roof, chk_motor_base (body + plug vs walls, pocket floor), chk_motor_roof (motor 0.02 down:
+// boss in its channel, shaft in its slot), chk_roof_base (roof 0.02 up: pins free in their 3.4 holes),
+// chk_cage_stands (walls + roof vs both stands), chk_wheel_stands. NOT EMPTY as they must be:
+// chk_pads_touch (3 pads carry the wheel), chk_motor_hangs (motor 0.2 up meets the roof: it hangs
+// from it), chk_roof_seat (roof 0.2 down meets the wall tops: it sits on them).
+// The wedge checks (chk_wheel_wedge, chk_wedge_base, chk_wedge_motor) are direct-only now.
+// 12-15 (the rejected wedge proposal, kept for the record):
 // CLASH CHECKS (2026-12-15, OpenSCAD 2021.01 CGAL, both drives, gear at both ends of the wedge travel):
 // EMPTY: chk_env (real wheel inside its swept envelope), chk_wheel_base, chk_wheel_motor (+ pulley),
 // chk_wheel_belt, chk_wheel_wedge, chk_belt_base, chk_pulley_base, chk_motor_base, chk_wedge_base,
@@ -199,20 +245,28 @@ v4_top     = plate_top + raise;                // 68.0: platter face
 v4_W       = v4_top - (w_h + disc_t);          // 49.0: wheel underside = pad tops
 v4_floor_t = 1.2;                              // pocket floor (6 layers)
 v4_floor   = -base_t + v4_floor_t;             // -4.8
-v4_mface   = v4_floor + v4_heads + motor_len;  // 33.8: motor face
-v4_tip     = v4_mface + shaft_len;             // 57.3
+// gear (12-16 cage): the motor HANGS from the roof, body 1.0 over the pocket floor = gear-reduction.scad's
+// stack (mot_bot -3.8, mface 34.2). direct (rejected): stands on the pocket floor on its screw heads.
+v4_mface   = drive == "gear" ? v4_floor + 1.0 + motor_len   // 34.2: motor face = roof underside
+                             : v4_floor + v4_heads + motor_len;  // 33.8
+v4_tip     = v4_mface + shaft_len;             // gear 57.7, direct 57.3
 
 // ---------- gear numbers (same formula as gear-reduction.scad) ----------
 function v4_pd(n) = n * 2 / PI;
 v4_A   = v4_belt_L - PI * (v4_pd(60) + v4_pd(16)) / 2;
 v4_C   = (v4_A + sqrt(v4_A * v4_A - 2 * pow(v4_pd(60) - v4_pd(16), 2))) / 4;   // 70.61
-v4_ten = 2;                                    // wedge travel each way along the belt line
+v4_ten = 2;                                    // DIRECT (rejected) wedge travel each way
+v4_gten = 3;                                   // GEAR: motor slide in the roof slots each way along the
+                                               // belt line = belt tension (gr_roof's ten = 3)
 v4_gang = 150;                                 // gear motor direction (deg): back-left, off the pen line,
                                                // clear of pad A (180) and the Uno (right back)
-v4_pul_z  = v4_mface + 2 + 0.5;                // 36.3: pulley's lower flange (0.5 over the 2 mm boss)
-v4_zb     = v4_pul_z + 1 + 3.5;                // 40.8: belt centre
-v4_ring_bot = v4_zb - 3.5 - 1.6 - 0.4;         // 35.3: bottom of the 60T ring
-v4_notch_top = v4_tip + 1.5;                   // 58.8: groove in the wheel's underside goes up to here
+v4_roof_t   = 6;                               // gear cage roof: same as today's cage / gr_roof (boss channel 3, heads sunk 3.5)
+v4_roof_top = v4_mface + v4_roof_t;            // 40.2
+v4_pul_z  = drive == "gear" ? v4_roof_top + 0.5   // 40.7: pulley's lower flange 0.5 over the roof
+                            : v4_mface + 2 + 0.5;
+v4_zb     = v4_pul_z + 1 + 3.5;                // 45.2: belt centre (belt 42.2..48.2, wheel underside 49)
+v4_ring_bot = v4_zb - 3.5 - 1.6 - 0.4;         // 39.7: bottom of the 60T ring
+v4_notch_top = v4_tip + 1.5;                   // 59.2: groove in the wheel's underside goes up to here
 v4_groove = [58.5, 83.0];                      // groove radii (pulley flange r 8 + 0.5 at C -+ 2)
 
 // ---------- wheel tracks, pads ----------
@@ -242,8 +296,8 @@ v4_wh   = 20;                                  // wedge body height
 v4_ww   = 24;                                  // wedge width
 v4_fin_t = 2.5;  v4_fin_w = 8;
 v4_ang  = drive == "gear" ? v4_gang : 0;
-v4_mmin = drive == "gear" ? v4_C - v4_ten : -v4_ten;
-v4_mmax = drive == "gear" ? v4_C + v4_ten : v4_ten;
+v4_mmin = drive == "gear" ? v4_C - v4_gten : -v4_ten;
+v4_mmax = drive == "gear" ? v4_C + v4_gten : v4_ten;
 v4_mnom = drive == "gear" ? v4_C : 0;
 // outer wall's inner face: gear 0.3 past the motor's furthest position; direct = the datum (motor
 // width / 2 from the centre: the wedge presses the motor onto it with the wedge half way in)
@@ -264,11 +318,12 @@ v4_motor_rot = drive == "gear" ? 180 : -90;    // nema17's plug is on its +y: ge
 
 echo(str("V4: drive=", drive, " support=", support, " center_y=", center_y, " (pen_y ", pen_y, ")",
          " top=", v4_top, " W=", v4_W, " mface=", v4_mface, " tip=", v4_tip,
-         " C=", v4_C, " zb=", v4_zb, " wedge zb(mmin..mmax)=", v4_wzb(v4_mmin), "..", v4_wzb(v4_mmax),
-         " fin_h=", v4_fin_h));
-assert(v4_C - v4_ten - 8.5 >= v4_groove[0] && v4_C + v4_ten + 8.5 <= v4_groove[1], "pulley leaves the wheel's groove");
+         " C=", v4_C, " roof_top=", v4_roof_top, " pul_z=", v4_pul_z, " zb=", v4_zb, " ring_bot=", v4_ring_bot,
+         " notch_top=", v4_notch_top));
+assert(drive != "gear" || (v4_mmin - 8.5 >= v4_groove[0] && v4_mmax + 8.5 <= v4_groove[1]), "pulley leaves the wheel's groove");
 assert(v4_groove[0] >= v4_trk_in[1] + 0.5 && v4_groove[1] <= v4_trk_out[0] - 0.5, "groove eats a track");
-assert(v4_wzb(v4_mmax) >= v4_floor - 0.001, "wedge would go through the floor");
+assert(drive != "direct" || v4_wzb(v4_mmax) >= v4_floor - 0.001, "wedge would go through the floor");
+assert(drive != "gear" || v4_zb + v4_belt_w / 2 <= v4_W - 0.5, "belt rubs the wheel's underside");
 
 // local pocket frame -> world
 module v4_local() translate([0, center_y, 0]) rotate(v4_ang) children();
@@ -313,6 +368,47 @@ module v4_plug_notch() {
   else
     translate([v4_out - 0.01, -9.5, v4_plug_z]) cube([v4_wall + 1.02, 19, 60]);
 }
+
+// ---------- GEAR motor cage (12-16): walls printed with the base + separate flat roof ----------
+// Tim 12-16: "our old motor cage design was great." = today's motor_cage (printed-frame.scad) and
+// gr_sled + gr_roof (gear-reduction.scad): the motor hangs from a 6 mm roof by its own 4 M3 face screws
+// through slots, heads sunk; slide the motor along the slots to tension the belt, tighten the screws.
+// Walls: front (+v) and wheel side (-u) 5 thick with 3 mm pins on top, outer (+u) 4 thick, BACK (-v,
+// the plug side) open from the base up to the roof (Tim 11-16 on sled 2: "truely open (even with the
+// lid on), and pointed to the back"). Under the motor: a pocket with a 1.2 mm floor (no hole through).
+// Roof = separate flat print (as gr_roof, 11-16: printed with the walls it is a ~50 mm bridge with
+// holes in it, which the slicer fills with support).  Local frame: u along the belt line, v across.
+v4_c_in  = motor_w / 2 + motor_fit;            // 21.55: body clearance across (v)
+v4_c_hx  = v4_c_in + v4_gten;                  // 24.55: along u, nominal -> both slide ends + 0.4
+v4_c_wall = 5;  v4_c_wo = 4;                   // pinned walls / outer wall (no pins)
+v4_cu0 = v4_C - v4_c_hx - v4_c_wall;           // wheel-side wall's outer face
+v4_cu1 = v4_C + v4_c_hx + v4_c_wo;             // outer wall's outer face
+v4_cv0 = -v4_c_in;  v4_cv1 = v4_c_in + v4_c_wall;   // back open at v -21.55; front wall to +26.55
+v4_pins = [[v4_C - 20, v4_c_in + v4_c_wall / 2], [v4_C + 20, v4_c_in + v4_c_wall / 2],
+           [v4_C - v4_c_hx - v4_c_wall / 2, -12], [v4_C - v4_c_hx - v4_c_wall / 2, 12]];
+module v4_cage_walls() {
+  translate([v4_cu0, v4_c_in, -0.01]) cube([v4_cu1 - v4_cu0, v4_c_wall, v4_mface + 0.01]);              // front
+  translate([v4_cu0, v4_cv0, -0.01]) cube([v4_c_wall, v4_cv1 - v4_cv0, v4_mface + 0.01]);               // wheel side
+  translate([v4_cu1 - v4_c_wo, v4_cv0, -0.01]) cube([v4_c_wo, v4_cv1 - v4_cv0, v4_mface + 0.01]);       // outer
+  for (p = v4_pins) translate([p[0], p[1], v4_mface - 0.01]) cylinder(d = 3, h = 3, $fn = 24);
+}
+module v4_cage_pocket()   // floored pocket under the motor body (body bottom 1.0 over the floor)
+  translate([v4_C - v4_c_hx, -v4_c_in, v4_floor]) cube([2 * v4_c_hx, 2 * v4_c_in, -v4_floor + 0.01]);
+module v4_roof_local() difference() {
+  translate([v4_cu0, v4_cv0, v4_mface]) cube([v4_cu1 - v4_cu0, v4_cv1 - v4_cv0, v4_roof_t]);
+  for (p = v4_pins) translate([p[0], p[1], v4_mface - 1]) cylinder(d = 3.4, h = 4 + 1, $fn = 24);
+  translate([v4_C, 0, 0]) {
+    hull() for (x = [-v4_gten, v4_gten]) translate([x, 0, v4_mface - 1]) cylinder(d = 8, h = v4_roof_t + 2, $fn = 32);    // shaft
+    hull() for (x = [-v4_gten, v4_gten]) translate([x, 0, v4_mface - 1]) cylinder(d = 23.5, h = 3 + 1, $fn = 64);        // boss channel
+    for (sx = [-1, 1], sy = [-1, 1]) translate([sx * 15.5, sy * 15.5, 0]) hull() for (x = [-v4_gten, v4_gten]) translate([x, 0, 0]) {
+      translate([0, 0, v4_mface - 1]) cylinder(d = 3.4, h = v4_roof_t + 2, $fn = 24);                                     // screw slot
+      translate([0, 0, v4_roof_top - 3.5]) cylinder(d = 6.5, h = 4, $fn = 24);                                            // head sunk
+    }
+  }
+}
+module v4_roof() if (drive == "gear") v4_local() v4_roof_local();
+// printed top face down (the sunk heads are then pockets on the bed), motor centre at the origin
+module print_v4_roof() translate([0, 0, v4_roof_top]) rotate([180, 0, 0]) translate([-v4_C, 0, 0]) v4_roof_local();
 
 // supports
 module v4_pillar(top) {
@@ -359,22 +455,25 @@ module v4_base() {
   difference() {
     union() {
       v4_plate();
-      v4_local() v4_pocket_block();
+      if (drive == "gear") { v4_local() v4_cage_walls(); v4_spindle(); }
+      else v4_local() v4_pocket_block();                       // direct (rejected 12-16): wedge pocket
       v4_supports();
-      if (drive == "gear") v4_spindle();
       for (c = v4_clips) v4_clip_pair(c);
     }
-    v4_local() {
+    if (drive == "gear") v4_local() v4_cage_pocket();
+    else v4_local() {
       v4_cavity();
       for (h = v4_hooks) translate([h[0], h[1], 0]) rotate(h[2]) v4_hook_cut();
       v4_plug_notch();
     }
     v4_supports_cut();
   }
-  v4_local() for (h = v4_hooks) translate([h[0], h[1], 0]) rotate(h[2]) v4_hook_add();
+  if (drive == "direct") v4_local() for (h = v4_hooks) translate([h[0], h[1], 0]) rotate(h[2]) v4_hook_add();
 }
 
-// ======================================================================= WEDGE
+// ======================================================================= WEDGE (REJECTED 12-16, kept unused)
+// Tim 12-16: "I also don't know why you did the motor wedge design. our old motor cage design was great."
+// Gear uses the cage + roof above; the wedge is drawn only for the rejected direct option.
 module v4_wedge_local(m) {     // in the pocket frame, motor centre at u = m
   um = m - v4_mh;  zb = v4_wzb(m);  zt = zb + v4_wh;
   v4_uz(v4_ww) polygon([[um - v4_wt_b, zb], [um, zb], [um, zt], [um - v4_wt_b - v4_wh * v4_tan, zt]]);
@@ -450,8 +549,8 @@ module v4_platter_stack(lift = 0) translate([0, center_y, v4_W + lift]) {
 }
 module v4_drive_parts(m = v4_mnom) {
   color(c_dark) v4_motor(m);
-  color("#e0a020") v4_wedge(m);
-  if (drive == "gear") { color(c_metal) v4_pulley(m); color("#202020") v4_belt(m); }
+  if (drive == "direct") color("#e0a020") v4_wedge(m);
+  if (drive == "gear") { color("#e0a020") v4_roof(); color(c_metal) v4_pulley(m); color("#202020") v4_belt(m); }
   color(c_metal) v4_balls();
 }
 module v4_assembly() {
@@ -473,9 +572,11 @@ module v4_section() {
 module v4_exploded() {
   color(c_v4) v4_base();
   v4_platter_stack(60);
-  color(c_dark) v4_motor();
-  color("#e0a020") v4_local() translate([-12, 0, 45]) v4_wedge_local(v4_mnom);
-  if (drive == "gear") { color(c_metal) v4_pulley(); color("#202020") v4_belt(); }
+  if (drive == "direct") { color(c_dark) v4_motor(); color("#e0a020") v4_local() translate([-12, 0, 45]) v4_wedge_local(v4_mnom); }
+  if (drive == "gear") {   // motor + pulley hang from the roof: lifted together, belt left on the wheel's ring
+    translate([0, 0, 25]) { color(c_dark) v4_motor(); color("#e0a020") v4_roof(); color(c_metal) v4_pulley(); }
+    color("#202020") v4_belt();
+  }
 }
 
 // ======================================================================= CLASH CHECKS (each must render EMPTY)
@@ -532,12 +633,21 @@ echo(str("V4 stops: touch angle ", v4_tip_a, " deg; drop at r 90 (pen) ", 90 * s
          ", wheel rim r ", bead_out, " ", bead_out * sin(v4_tip_a), ", clamp ring r ", cr_out, " ", cr_out * sin(v4_tip_a)));
 module chk_wheel_motor()  intersection() { v4_wheel_at(); union() for (m = v4_mchk) { v4_motor(m); if (drive == "gear") v4_pulley(m); } }
 module chk_wheel_belt()   if (drive == "gear") intersection() { v4_wheel_at(); union() for (m = v4_mchk) v4_belt(m); }
-module chk_wheel_wedge()  intersection() { v4_wheel_at(); union() for (m = v4_mchk) v4_wedge(m); }
+module chk_wheel_wedge()  if (drive == "direct") intersection() { v4_wheel_at(); union() for (m = v4_mchk) v4_wedge(m); }
 module chk_belt_base()    if (drive == "gear") intersection() { union() for (m = v4_mchk) v4_belt(m);
-                                                                 union() { v4_base(); for (m = v4_mchk) v4_wedge(m); } }
-module chk_motor_base()   intersection() { v4_base(); union() for (m = v4_mchk) translate([0, 0, 0.02]) v4_motor(m); }
-module chk_wedge_base()   intersection() { v4_base(); union() for (m = v4_mchk) v4_local() translate([0.02, 0, 0.02]) v4_wedge_local(m); }
-module chk_wedge_motor()  for (m = v4_mchk) intersection() { v4_local() translate([-0.02, 0, 0]) v4_wedge_local(m); v4_motor(m); }
+                                                                 union() { v4_base(); v4_roof(); } }
+// gear: the motor hangs from the roof (face ON the roof underside), body 1.0 over the floor
+module chk_motor_base()   intersection() { v4_base(); union() for (m = v4_mchk) translate([0, 0, drive == "gear" ? 0 : 0.02]) v4_motor(m); }
+module chk_wedge_base()   if (drive == "direct") intersection() { v4_base(); union() for (m = v4_mchk) v4_local() translate([0.02, 0, 0.02]) v4_wedge_local(m); }
+module chk_wedge_motor()  if (drive == "direct") for (m = v4_mchk) intersection() { v4_local() translate([-0.02, 0, 0]) v4_wedge_local(m); v4_motor(m); }
+// ---- gear cage + roof (12-16) ----
+module chk_wheel_roof()   if (drive == "gear") intersection() { v4_wheel_at(); v4_roof(); }                       // EMPTY
+module chk_motor_roof()   if (drive == "gear") intersection() { v4_roof(); union() for (m = v4_mchk) translate([0, 0, -0.02]) v4_motor(m); }   // EMPTY (boss in channel, shaft in slot)
+module chk_motor_hangs()  if (drive == "gear") for (m = v4_mchk) intersection() { v4_roof(); translate([0, 0, 0.2]) v4_motor(m); }   // NOT empty: face meets the roof
+module chk_roof_base()    if (drive == "gear") intersection() { translate([0, 0, 0.02]) v4_roof(); v4_base(); }   // EMPTY: pins free in 3.4 holes (0.02 up: the faces touch by design)
+module chk_roof_seat()    if (drive == "gear") intersection() { translate([0, 0, -0.2]) v4_roof(); v4_base(); }   // NOT empty: roof sits on the wall tops
+module chk_pulley_roof()  if (drive == "gear") intersection() { v4_roof(); union() for (m = v4_mchk) v4_pulley(m); }   // EMPTY (0.5 over the roof)
+module chk_cage_stands()  if (drive == "gear") intersection() { union() { v4_local() v4_cage_walls(); v4_roof(); } union() { stand_right(); stand_left(); } }   // EMPTY
 module chk_wheel_stands() intersection() { union() { v4_wheel_at(0); translate([0, center_y, v4_W + w_h + disc_t + pad_t + paper_t + 0.1])
                                              rotate_extrude($fn = 240) polygon([[0, -10.5], [cr_out + 0.01, -10.5], [cr_out + 0.01, cr_t], [0, cr_t]]); }   // clamp ring swept, hooks (to -10) incl.
                                            union() { stand_right(); stand_left(); } }
@@ -572,3 +682,12 @@ if (part == "chk_pulley_base")  chk_pulley_base();
 if (part == "chk_stops_gap")    chk_stops_gap();
 if (part == "chk_tilt_clear")   chk_tilt_clear();
 if (part == "chk_tilt_touch")   chk_tilt_touch();
+if (part == "v4_roof")          v4_roof();
+if (part == "print_v4_roof")    print_v4_roof();
+if (part == "chk_wheel_roof")   chk_wheel_roof();
+if (part == "chk_motor_roof")   chk_motor_roof();
+if (part == "chk_motor_hangs")  chk_motor_hangs();
+if (part == "chk_roof_base")    chk_roof_base();
+if (part == "chk_roof_seat")    chk_roof_seat();
+if (part == "chk_pulley_roof")  chk_pulley_roof();
+if (part == "chk_cage_stands")  chk_cage_stands();
