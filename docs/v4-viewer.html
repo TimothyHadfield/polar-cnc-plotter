@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polar plotter V4 in 3D</title>
+<meta name="claude:search" content="An interactive 3D viewer comparing a home-built polar pen plotter's current parts with proposed V4 parts. Switch between today's platter drive and two new bases, pull the parts apart, cut them open, spin the platter, press its edge to see it rock, and watch a wedge lock a stand and tighten a belt. New parts are coloured pink, parts that go away amber.">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8ecf6);--soft:light-dark(#4a5878,#a9b4cf);--line:light-dark(#d6dcea,#22325e);--acc:#e0115f;--amb:#e8a317}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Red Hat Text",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1}
+header{background:#0b1f4b;color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin-right:auto}
+.tabs{display:flex;gap:6px}
+button{font:600 14px "Red Hat Text",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header button{background:transparent;color:#fff;border-color:#4a5d8f}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+#stage{position:relative;min-height:0;background:light-dark(#f7f8fb,#0a1530)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-130%);background:var(--acc);color:#fff;font:600 12px "Red Hat Text",sans-serif;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.lb.old{background:var(--amb);color:#231a00}
+.lb::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-4px;border:4px solid transparent;border-top-color:inherit;border-top-color:var(--acc)}
+.lb.old::after{border-top-color:var(--amb)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+#tip{position:absolute;left:10px;bottom:10px;right:10px;background:var(--panel);border-radius:10px;padding:9px 12px;box-shadow:0 2px 12px #0003;display:none;max-width:420px}
+#tip b{display:block}
+#tip span{color:var(--soft);font-size:14px}
+.ctrl{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.ctrl>*{pointer-events:auto}
+.ver{display:flex;gap:4px;background:var(--panel);border-radius:22px;padding:3px;box-shadow:0 1px 6px #0002}
+.ver button{border:0;min-height:36px}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;overflow:auto}
+aside h2{font-size:22px;margin-bottom:6px}
+.act{display:grid;gap:8px;margin:12px 0}
+.act label{display:grid;gap:2px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.cmp{display:grid;gap:6px;margin-top:10px}
+.cmp div{background:light-dark(#f2f4f9,#152553);border-radius:8px;padding:8px 10px;font-size:14px}
+.cmp b{display:block;font-size:13px;color:var(--soft);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:6px 5px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{font-size:13px}td:first-child{color:var(--soft);font-weight:600}.on{background:light-dark(#fde7ef,#3a1030);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px}td,th{padding:6px 5px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{font-size:13px}td:first-child{color:var(--soft);font-weight:600}.on{background:light-dark(#fde7ef,#3a1030);font-weight:600}
+.key{font-size:13px;color:var(--soft);margin-top:10px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,58%) minmax(0,42%)}aside{border-left:0;border-top:1px solid var(--line);padding:10px 14px}header h1{font-size:16px;width:100%}aside h2{font-size:18px}.act{margin:8px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<header><h1>Polar plotter V4: what would change</h1>
+<div class="tabs" id="topics"></div></header>
+<main>
+<div id="stage"><canvas id="c"></canvas><div id="labels"></div><div id="load">Loading 3D model…</div>
+<div class="ctrl"><div class="ver" id="vers"></div></div>
+<div id="tip"></div></div>
+<aside id="side"></aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+{
+const NEW='#e0115f',OLD='#e8a317',PLA='#cdc7bd',MET='#b9c0c8',DARK='#2b2d31',BELT='#1b1b1d',WHITE='#fbfbf7',GREEN='#3a9d5d';
+// per part: colour, status (new | old = goes away | ''), name, what it is
+const P={
+ today:{base:[OLD,'old','Today\'s base','The V3 base. The platter motor sits on a separate sled screwed to it.'],
+  sled:[OLD,'old','Motor sled + roof','Separate printed sled, 4 M3 screws + nuts. Gone in V4: the pocket is printed in the base.'],
+  wheel:[OLD,'old','Today\'s platter wheel','Turns on a thin 3 mm rod. Nothing holds it level, so the edge can rock about 1 mm.'],
+  axle:[OLD,'old','3 mm rod axle','Has to be cut to 55.5 mm with a saw. Gone in V4.'],
+  idlers:[OLD,'old','Idler + printed stand-in','Used as bearings on the rod. Gone in V4.'],
+  motor:[DARK,'','Platter motor','NEMA 17, reused.'],pulley:[MET,'','16-tooth pulley','Reused.'],belt:[BELT,'','Belt loop','220 mm GT2, reused.'],
+  paper:[WHITE,'','Paper',''],ring:[PLA,'','Clamp ring','Holds the paper. Reused.'],stands:[PLA,'','Stands','Unchanged here.'],rods:[MET,'','Rods','8 mm, unchanged.']},
+ gear:{base:[NEW,'new','V4 base (gear)','One print: motor pocket with snap hooks, a 16 mm spindle in the centre and 3 pads that hold the platter level. No screws, no rod.'],
+  wheel:['#f28bb0','new','V4 wheel (gear)','Same top and rim. Underneath: a blind bore over the spindle (centres it) and track rings that sit on the pads.'],
+  wedge:['#1fa39a','new','Belt wedge','Push in to slide the motor and tighten the belt. The only adjustment.'],
+  motor:[DARK,'','Platter motor','Snaps into the printed pocket.'],pulley:[MET,'','16-tooth pulley','Reused.'],belt:[BELT,'','Belt loop','220 mm, reused.'],
+  paper:[WHITE,'','Paper',''],ring:[PLA,'','Clamp ring','Reused.'],stands:[PLA,'','Stands',''],rods:[MET,'','Rods','']},
+ direct:{base:[NEW,'new','V4 base (direct)','One print: a box the motor drops into, snap hooks, 3 backup pads just under the platter. No screws.'],
+  wheel:['#f28bb0','new','V4 wheel (direct)','D-shaped hole pushes straight onto the motor shaft. The motor\'s own bearings carry it.'],
+  wedge:['#1fa39a','new','Motor wedge','Presses the motor against one wall so it sits exactly centred.'],
+  motor:[DARK,'','Platter motor','Shaft drives the platter directly. No belt.'],
+  paper:[WHITE,'','Paper',''],ring:[PLA,'','Clamp ring','Reused.'],stands:[PLA,'','Stands',''],rods:[MET,'','Rods','']},
+ standold:{base:[PLA,'','Base rail','Unchanged.'],stand:[OLD,'old','Today\'s stand','Only the outer side of the groove hooks the rail. It can shift ~0.5 mm and lift at the foot.']},
+ standnew:{base:[PLA,'','Base rail','The same base as today: no reprint.'],stand:['#f0b3c8','new','V4 stand','Same stand with a ramp cut on the inner side of the groove.'],
+  gib:['#1fa39a','new','Gib (lock strip)','120 mm tapered strip. Push it in and it wedges the stand down and in. Pull the tab to take it apart.']},
+ belt:{blocks:[MET,'','Bearing blocks',''],plate:[GREEN,'','Your carriage plate','Unchanged: the bridge clips over its pegs.'],rods:[MET,'','Rods',''],
+  bridge:[NEW,'new','Belt bridge','Clips over the plate\'s pegs. Belt ends drop into toothed slots. No zip ties.'],
+  slider:['#7b5cd6','new','Sliding block','Holds one belt end. The wedge pushes it to take up slack.'],
+  wedge:['#1fa39a','new','Tension wedge','Push it in: 3:1 advantage, about 2.5 mm of belt take-up.'],belt:[BELT,'','Belt','']}
+};
+const T={
+ platter:{name:'Platter',vers:[['today','Today'],['gear','V4 gear'],['direct','V4 direct']],
+  text:{today:['Today: sled, screws and a cut rod','The wheel turns on a thin rod, so it rocks, and the sled is a separate part with 4 screws.'],
+   gear:['V4 gear: one print, self-centred','Motor holder printed into the base. A spindle centres the wheel, 3 pads keep it level. 3.75× finer steps.'],
+   direct:['V4 direct: simplest','Motor shaft goes straight into the wheel. No belt, no pulley. Coarser steps (0.35 mm at the edge).']},
+  cmp:[['Centring','Screws + sled','Printed spindle','Motor shaft'],['Levelling','Thin rod (rocks)','3 pads','Motor bearings + backup pads'],
+   ['Parts to cut or screw','Rod + 4 screws','None','None'],['Detail','3.75× finer','3.75× finer','Coarser'],['Strength margin','—','~3× dry, 6–8× greased','4–5×']]},
+ stand:{name:'Stand joint',vers:[['standold','Today'],['standnew','V4']],
+  text:{standold:['Today: loose half-dovetail','Only the outer side hooks the rail. The inner side has a gap, so the stand rocks.'],
+   standnew:['V4: a wedge locks it','A tapered strip fills the gap. Push it in and the stand is pulled down and in. Base unchanged.']},
+  cmp:[['Fit','~0.5 mm play','Tight'],['Take apart','Slide off','Pull the tab, slide off'],['Reprint','—','2 stands + 2 strips']]},
+ belt:{name:'Belt',vers:[['belt','V4']],
+  text:{belt:['V4: clip-on belt bridge','Today each belt end wraps a peg and is zip-tied. The bridge holds both ends in toothed slots; a wedge tightens it.']},
+  cmp:[['Today','Zip ties, hard to tighten'],['V4','Clip on, push wedge'],['Reprint','4 small parts, same carriage']]}
+};
+const FILES={today:1,gear:1,direct:1,standold:1,standnew:1,belt:1};
+const SPIN=['wheel','paper','ring'];
+const C=new THREE.Vector3(0,0,-0.003);   // platter axis (x 0, world y 3 mm)
+const cv=document.getElementById('c'),stage=document.getElementById('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
+const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffffff,0x667788,1.6));const L=new THREE.DirectionalLight(0xffffff,2.2);L.position.set(.4,.8,.6);S.add(L);
+const L2=new THREE.DirectionalLight(0xffffff,.8);L2.position.set(-.5,.3,-.6);S.add(L2);
+const cam=new THREE.PerspectiveCamera(35,1,.002,10);const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;
+const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+const cache={};const loader=new GLTFLoader();
+let topic='platter',ver='today',root=null,parts={},state={ex:0,cut:false,spin:false,tilt:0,t:0},pivot=null,picked=null;
+const $=id=>document.getElementById(id);
+function mat(col,name){const m=col===MET||col===DARK;return new THREE.MeshStandardMaterial({color:col,metalness:m?.6:0,roughness:m?.35:.6,clippingPlanes:[clip],clipShadows:true,side:THREE.FrontSide})}
+async function scene(key){
+ if(!cache[key]) cache[key]=await new Promise((ok,no)=>loader.load(key+'.json',g=>ok(g.scene),undefined,no));
+ const g=cache[key].clone(true);const map={};
+ const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});
+ ms.forEach(o=>{if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const n=o.name.replace(/_\d+$/,'');const info=P[key][n]||P[key][n.replace('_end','')];
+  if(n.endsWith('_end')){o.visible=false;map[n]=o;return}
+  o.material=mat(info?info[0]:PLA);o.userData.key=n;
+  const back=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:new THREE.Color(info?info[0]:PLA).multiplyScalar(.45),side:THREE.BackSide,clippingPlanes:[clip]}));back.userData.key=n;o.add(back);
+  o.userData.home=o.position.clone();map[n]=o});
+ return {g,map};
+}
+const EX={today:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],axle:[0,.055,0],idlers:[0,.045,0],pulley:[0,.035,0],belt:[0,.035,0],motor:[0,.02,0],sled:[0,.01,0]},
+ gear:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],belt:[0,.045,0],pulley:[0,.04,0],motor:[0,.035,0],wedge:[0,.055,0]},
+ direct:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],motor:[0,.035,0],wedge:[0,.055,0]},
+ standnew:{gib:[0,0,.13]},};
+async function show(){
+ $('load').style.display='grid';
+ const {g,map}=await scene(ver);$('load').style.display='none';
+ if(root)S.remove(root);root=new THREE.Group();S.add(root);parts=map;
+ pivot=new THREE.Group();pivot.position.copy(C);root.add(pivot);
+ for(const [n,o] of Object.entries(map)){ if(SPIN.includes(n)&&topic==='platter'){o.position.sub(C);o.userData.home=o.position.clone();pivot.add(o)} else root.add(o)}
+ state.ex=topic==='platter'?.6:0;state.cut=topic==='stand';state.tilt=0;state.t=0;state.spin=false;frame();panel();apply();
+}
+function frame(){
+ const box=new THREE.Box3();const f=topic==='stand'?['stand','gib']:topic==='belt'?['bridge','slider','wedge']:['wheel','base'];
+ for(const n of f)if(parts[n])box.expandByObject(parts[n]);
+ const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()).length();
+ if(topic==='stand'){c.set(.106,-.002,.03);ctl.target.copy(c);cam.position.set(c.x+.004,c.y+.006,c.z+.05)}
+ else if(topic==='belt'){ctl.target.copy(c);cam.position.set(c.x+.04,c.y+.03,c.z-.1)}
+ else{ctl.target.set(0,.04,0);cam.position.set(.3,.18,.37)}
+ ctl.update();
+}
+function apply(){
+ const ex=EX[ver]||{};
+ for(const [n,o] of Object.entries(parts)){if(!o.userData.home)continue;const v=ex[n]||[0,0,0];o.position.copy(o.userData.home).add(new THREE.Vector3(...v).multiplyScalar(state.ex))}
+ if(ver==='belt'&&parts.slider_end)for(const n of['slider','wedge']){const a=parts[n];if(!a.userData.d)a.userData.d=delta(n);
+  a.position.copy(a.userData.home).addScaledVector(a.userData.d,state.t)}
+ if(pivot)pivot.rotation.z=state.tilt;
+ clip.constant=state.cut?(topic==='stand'?.03:-.003):10;
+}
+function delta(n){const a=new THREE.Box3().setFromObject(parts[n]).getCenter(new THREE.Vector3());parts[n+'_end'].visible=true;const b=new THREE.Box3().setFromObject(parts[n+'_end']).getCenter(new THREE.Vector3());parts[n+'_end'].visible=false;return b.sub(a)}
+const TILT={today:1/90,gear:0,direct:.0031};   // radians the edge tips under a push (reasoned), shown x5
+function panel(){
+ const t=T[topic],x=t.text[ver];const plat=topic==='platter',st=topic==='stand',bl=topic==='belt';
+ let h=`<h2>${x[0]}</h2><div>${x[1]}</div><div class="act">`;
+ if(ver!=='standold')h+=`<label>${bl?'Push the wedge in':st&&ver==='standnew'?'Pull the gib out':'Pull apart'}<input type="range" id="ex" min="0" max="1" step=".01" value="${state.ex}"></label>`;h+=`<div class="row">`;
+ if(plat)h+=`<button id="spin" aria-pressed="false">Spin</button><button id="push" aria-pressed="false">Press the edge</button>`;
+ if(!bl)h+=`<button id="cut" aria-pressed="${state.cut}">Cut open</button>`;
+ h+=`<button id="reset">Reset view</button></div><div id="pmsg" class="key"></div></div><div class="cmp">`;
+ const vi=t.vers.findIndex(v=>v[0]===ver);
+ if(t.vers.length>1)h+=`<table><tr><th></th>${t.vers.map((v,i)=>`<th class="${i===vi?'on':''}">${v[1]}</th>`).join('')}</tr>${t.cmp.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((c,i)=>`<td class="${i===vi?'on':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+ else h+=t.cmp.map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
+ h+=`</div><div class="key">Tap a part for what it is.<i style="background:${NEW}"></i>new<i style="background:${OLD}"></i>goes away</div>`;
+ $('side').innerHTML=h;
+ if($('ex'))$('ex').oninput=e=>{bl?state.t=+e.target.value:state.ex=+e.target.value;apply()};
+ if(plat){$('spin').onclick=e=>{state.spin=!state.spin;e.target.setAttribute('aria-pressed',state.spin)};
+  $('push').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);state.tilt=on?TILT[ver]*5:0;
+   $('pmsg').textContent=on?(ver==='today'?'Rocks about 1 mm at the pen (shown 5× bigger).':ver==='gear'?'Sits on the pads: does not move.':'Tips 0.28 mm onto a pad, then stops (shown 5× bigger).'):'';apply()}}
+ if(!bl)$('cut').onclick=e=>{state.cut=!state.cut;e.target.setAttribute('aria-pressed',state.cut);apply()};
+ $('reset').onclick=frame;
+ $('vers').innerHTML=t.vers.map(v=>`<button data-v="${v[0]}" aria-pressed="${v[0]===ver}">${v[1]}</button>`).join('');
+ $('vers').querySelectorAll('button').forEach(b=>b.onclick=()=>{ver=b.dataset.v;$('tip').style.display='none';show()});
+}
+$('topics').innerHTML=Object.entries(T).map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===topic}">${t.name}</button>`).join('');
+$('topics').querySelectorAll('button').forEach(b=>b.onclick=()=>{topic=b.dataset.t;ver=T[topic].vers[T[topic].vers.length-1][0];if(topic==='platter')ver='gear';
+ $('topics').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('tip').style.display='none';show()});
+// tap to pick
+const ray=new THREE.Raycaster();let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cv.getBoundingClientRect();
+ ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+ const hit=ray.intersectObjects(root.children,true).find(h=>h.object.visible&&h.object.userData.key&&(!state.cut||clip.distanceToPoint(h.point)>=0));
+ if(picked){picked.material.emissive.set(0);picked=null}
+ const tip=$('tip');if(!hit){tip.style.display='none';return}
+ let o=hit.object;if(!o.material.emissive)o=o.parent;picked=o;o.material.emissive.set('#333');
+ const i=P[ver][o.userData.key];tip.innerHTML=`<b>${i[2]}</b><span>${i[3]}</span>`;tip.style.display='block'});
+// labels on new / old parts
+const LB=$('labels');
+function labels(){let h='';const w=cv.clientWidth,hh=cv.clientHeight;
+ const used=[];for(const [n,o] of Object.entries(parts)){const i=P[ver][n];if(!i||!i[1]||!o.visible)continue;
+  const p=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());if(n==='base'){const b=new THREE.Box3().setFromObject(o);p.set(b.max.x*.5,.006,b.max.z*.7)}if(n==='stand')p.set(.135,.03,0);
+  p.project(cam);if(p.z>1)continue;let x=(p.x+1)/2*w,y=(1-p.y)/2*hh;while(used.some(u=>Math.abs(u[0]-x)<130&&Math.abs(u[1]-y)<24))y+=24;used.push([x,y]);h+=`<div class="lb ${i[1]}" style="left:${x}px;top:${y}px">${i[2].replace(/^(Today's|V4) /,'').replace(/ \(.*\)$/,'')}</div>`}
+ LB.innerHTML=h}
+let lt=0;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stage);
+function loop(t){requestAnimationFrame(loop);ctl.update();
+ if(state.spin&&pivot)pivot.rotation.y+=.01;
+ R.render(S,cam);if(t-lt>60){labels();lt=t}}
+size();show().then(()=>requestAnimationFrame(loop)).catch(e=>{$('load').textContent='Could not load the model: '+e.message});
+}
+</script>
+</body></html>
