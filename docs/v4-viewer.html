@@ -121,8 +121,21 @@ const cache={};const loader=new GLTFLoader();
 let topic='platter',ver='today',root=null,parts={},state={ex:0,cut:false,spin:false,tilt:0,t:0},pivot=null,picked=null;
 const $=id=>document.getElementById(id);
 function mat(col,name){const m=col===MET||col===DARK;return new THREE.MeshStandardMaterial({color:col,metalness:m?.6:0,roughness:m?.35:.6,clippingPlanes:[clip],clipShadows:true,side:THREE.FrontSide})}
+// the page may not fetch data: URIs, so the embedded glTF is repacked as one binary GLB here
+async function toGlb(url){
+ const j=await (await fetch(url)).json();const parts=[];let off=0;const base=[];
+ for(const b of j.buffers){const s=atob(b.uri.split(',')[1]);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  base.push(off);parts.push(u);off+=u.length;off+=(4-off%4)%4}
+ for(const v of j.bufferViews){v.byteOffset=(v.byteOffset||0)+base[v.buffer];v.buffer=0}
+ j.buffers=[{byteLength:off}];
+ const js=new TextEncoder().encode(JSON.stringify(j));const jl=js.length+(4-js.length%4)%4;
+ const out=new Uint8Array(12+8+jl+8+off);const dv=new DataView(out.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
+ dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);
+ const b0=20+jl;dv.setUint32(b0,off,true);dv.setUint32(b0+4,0x004E4942,true);
+ parts.forEach((u,i)=>out.set(u,b0+8+base[i]));return out.buffer}
 async function scene(key){
- if(!cache[key]) cache[key]=await new Promise((ok,no)=>loader.load(key+'.json',g=>ok(g.scene),undefined,no));
+ if(!cache[key]){const glb=await toGlb(key+'.json');cache[key]=await new Promise((ok,no)=>loader.parse(glb,'',g=>ok(g.scene),no))}
  const g=cache[key].clone(true);const map={};
  const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});
  ms.forEach(o=>{if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const n=o.name.replace(/_\d+$/,'');const info=P[key][n]||P[key][n.replace('_end','')];
