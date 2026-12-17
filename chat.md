@@ -341,3 +341,7 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   error fixed by repacking to GLB in the page (b5cbe0d); verified headless with a CSP-meta copy at
   phone + laptop width. 12-16: Tim asked about pad wear on the gear platter and what the gib does
   (explained; nothing changed).
+- **12-16 Tim rejected V4 direct + wedge:** "Our old design with the solid little connector piece to
+  the motor and the hex indent was a great design ... our old motor cage design was great." ->
+  single gear = today's V3 unchanged; V4 gear = old-style cage walls in the base + separate roof
+  (motor on its 4 screws, slide ±3 for belt), key slots in the wheel (merge 4d28ee8). Viewer updated.

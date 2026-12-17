@@ -8,7 +8,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 OPENSCAD = r"C:\Program Files\OpenSCAD\openscad.exe"
 TMP = os.path.join(OUT, "tmp"); os.makedirs(TMP, exist_ok=True)
 
-GR, PL, FR = "gear-reduction.scad", "v4-platter.scad", "v4-frame.scad"
+GR, PL, FR, PF = "gear-reduction.scad", "v4-platter.scad", "v4-frame.scad", "printed-frame.scad"
 paper = "translate([0, %s, %s + w_h + disc_t + pad_t + 0.05]) cylinder(d = disc_d - 4, h = paper_t, $fn = 160);"
 ring = "translate([0, %s, %s + w_h + disc_t + pad_t + paper_t + 0.1]) clamp_ring();"
 frame = [("stands", "stand_right(); stand_left();"),
@@ -16,7 +16,7 @@ frame = [("stands", "stand_right(); stand_left();"),
 v4p = [("base", "v4_base();"),
        ("wheel", "translate([0, center_y, v4_W]) v4_wheel();"),
        ("paper", paper % ("center_y", "v4_W")), ("ring", ring % ("center_y", "v4_W")),
-       ("motor", "v4_motor();"), ("wedge", "v4_wedge();")]
+       ("motor", "v4_motor();")]
 SCENES = {
   "today": (GR, {}, [("base", "gr_base();"),
       ("sled", "translate([0, sy, 0]) { gr_sled(); gr_roof(); }"),
@@ -25,8 +25,13 @@ SCENES = {
       ("motor", "translate([0, sy, 0]) gr_motor();"), ("pulley", "translate([0, sy, 0]) gr_pulley();"),
       ("belt", "translate([0, sy, 0]) belt();"), ("idlers", "translate([0, sy, 0]) gr_idlers();"),
       ("axle", "translate([0, sy, 0]) gr_axle();")] + frame),
-  "gear": (PL, {"drive": "gear"}, v4p + [("pulley", "v4_pulley();"), ("belt", "v4_belt();")] + frame),
-  "direct": (PL, {"drive": "direct"}, v4p + frame),
+  "gear": (PL, {"drive": "gear"}, v4p + [("roof", "v4_roof();"), ("pulley", "v4_pulley();"), ("belt", "v4_belt();")] + frame),
+  # direct = TODAY's single-gear design, unchanged (Tim 12-16 rejected the V4 direct + wedge)
+  "direct": (PF, {}, [("base", "frame_base();"),
+      ("wheel", "translate([0, pen_y, wheel_z0]) platter_wheel();"),
+      ("collar", "translate([0, pen_y, wheel_z0]) shaft_collar();"),
+      ("paper", paper % ("pen_y", "wheel_z0")), ("ring", ring % ("pen_y", "wheel_z0")),
+      ("motor", "translate([0, pen_y, face_z]) nema17();")] + frame),
   "standold": (FR, {}, [("base", "frame_base();"), ("stand", "stand_right();")]),
   "standnew": (FR, {}, [("base", "frame_base();"), ("stand", "stand_right_v4();"), ("gib", "gib_right();")]),
   "belt": (FR, {}, [("blocks", "c2_blocks(0);"), ("plate", "v4_plate_at(0);"),

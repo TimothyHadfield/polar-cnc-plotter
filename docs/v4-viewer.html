@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Polar plotter V4 in 3D</title>
-<meta name="claude:search" content="An interactive 3D viewer comparing a home-built polar pen plotter's current parts with proposed V4 parts. Switch between today's platter drive and two new bases, pull the parts apart, cut them open, spin the platter, press its edge to see it rock, and watch a wedge lock a stand and tighten a belt. New parts are coloured pink, parts that go away amber.">
+<meta name="claude:search" content="An interactive 3D viewer comparing a home-built polar pen plotter's current parts with proposed V4 parts. Switch between today's gear drive, the new gear base with its motor cage printed in, and the kept single-gear design, pull the parts apart, cut them open, spin the platter, press its edge to see it rock, and watch a wedge lock a stand and tighten a belt. New parts are coloured pink, parts that go away amber.">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8ecf6);--soft:light-dark(#4a5878,#a9b4cf);--line:light-dark(#d6dcea,#22325e);--acc:#e0115f;--amb:#e8a317}
@@ -75,14 +75,14 @@ const P={
   idlers:[OLD,'old','Idler + printed stand-in','Used as bearings on the rod. Gone in V4.'],
   motor:[DARK,'','Platter motor','NEMA 17, reused.'],pulley:[MET,'','16-tooth pulley','Reused.'],belt:[BELT,'','Belt loop','220 mm GT2, reused.'],
   paper:[WHITE,'','Paper',''],ring:[PLA,'','Clamp ring','Holds the paper. Reused.'],stands:[PLA,'','Stands','Unchanged here.'],rods:[MET,'','Rods','8 mm, unchanged.']},
- gear:{base:[NEW,'new','V4 base (gear)','One print: motor pocket with snap hooks, a 16 mm spindle in the centre and 3 pads that hold the platter level. No screws, no rod.'],
-  wheel:['#f28bb0','new','V4 wheel (gear)','Same top and rim. Underneath: a blind bore over the spindle (centres it) and track rings that sit on the pads.'],
-  wedge:['#1fa39a','new','Belt wedge','Push in to slide the motor and tighten the belt. The only adjustment.'],
-  motor:[DARK,'','Platter motor','Snaps into the printed pocket.'],pulley:[MET,'','16-tooth pulley','Reused.'],belt:[BELT,'','Belt loop','220 mm, reused.'],
+ gear:{base:[NEW,'new','V4 base (gear)','One print: your old-style motor cage walls, a 16 mm spindle in the centre and 3 pads that hold the platter level. No rod to cut.'],
+  wheel:['#f28bb0','new','V4 wheel (gear)','Same top and rim. Underneath: a bore over the spindle (centres it) and track rings on the pads. 4 small slots let a hex key reach the cage screws.'],
+  roof:['#1fa39a','new','Cage roof','Like today\'s cage: the motor hangs from it by its 4 screws. Slide the motor in the slots to tighten the belt.'],
+  motor:[DARK,'','Platter motor','Hangs from the cage roof, as today.'],pulley:[MET,'','16-tooth pulley','Reused.'],belt:[BELT,'','Belt loop','220 mm, reused.'],
   paper:[WHITE,'','Paper',''],ring:[PLA,'','Clamp ring','Reused.'],stands:[PLA,'','Stands',''],rods:[MET,'','Rods','']},
- direct:{base:[NEW,'new','V4 base (direct)','One print: a box the motor drops into, snap hooks, 3 backup pads just under the platter. No screws.'],
-  wheel:['#f28bb0','new','V4 wheel (direct)','D-shaped hole pushes straight onto the motor shaft. The motor\'s own bearings carry it.'],
-  wedge:['#1fa39a','new','Motor wedge','Presses the motor against one wall so it sits exactly centred.'],
+ direct:{base:[PLA,'','Today\'s base + motor cage','Unchanged. The motor hangs from the cage roof by its 4 screws.'],
+  wheel:[PLA,'','Today\'s wheel','Unchanged. Hex socket on its underside.'],
+  collar:['#e0a020','','Hex collar','Unchanged: set screws on the shaft, hex taper into the wheel. Virtually no wobble.'],
   motor:[DARK,'','Platter motor','Shaft drives the platter directly. No belt.'],
   paper:[WHITE,'','Paper',''],ring:[PLA,'','Clamp ring','Reused.'],stands:[PLA,'','Stands',''],rods:[MET,'','Rods','']},
  standold:{base:[PLA,'','Base rail','Unchanged.'],stand:[OLD,'old','Today\'s stand','Only the outer side of the groove hooks the rail. It can shift ~0.5 mm and lift at the foot.']},
@@ -94,12 +94,12 @@ const P={
   wedge:['#1fa39a','new','Tension wedge','Push it in: 3:1 advantage, about 2.5 mm of belt take-up.'],belt:[BELT,'','Belt','']}
 };
 const T={
- platter:{name:'Platter',vers:[['today','Today'],['gear','V4 gear'],['direct','V4 direct']],
+ platter:{name:'Platter',vers:[['today','Today (gear)'],['gear','V4 gear'],['direct','Single gear']],
   text:{today:['Today: sled, screws and a cut rod','The wheel turns on a thin rod, so it rocks, and the sled is a separate part with 4 screws.'],
-   gear:['V4 gear: one print, self-centred','Motor holder printed into the base. A spindle centres the wheel, 3 pads keep it level. 3.75× finer steps.'],
-   direct:['V4 direct: simplest','Motor shaft goes straight into the wheel. No belt, no pulley. Coarser steps (0.35 mm at the edge).']},
-  cmp:[['Centring','Screws + sled','Printed spindle','Motor shaft'],['Levelling','Thin rod (rocks)','3 pads','Motor bearings + backup pads'],
-   ['Parts to cut or screw','Rod + 4 screws','None','None'],['Detail','3.75× finer','3.75× finer','Coarser'],['Strength margin','—','~3× dry, 6–8× greased','4–5×']]},
+   gear:['V4 gear: your cage, printed in','Old-style cage walls printed into the base. A spindle centres the wheel, 3 pads keep it level. 3.75× finer steps.'],
+   direct:['Single gear: today\'s design, kept','Hex collar + motor cage, unchanged. No belt. Coarser steps (0.35 mm at the edge).']},
+  cmp:[['Centring','Screws + sled','Printed spindle','Motor shaft'],['Levelling','Thin rod (rocks)','3 pads','Motor bearings'],
+   ['Parts to cut or screw','Rod + 8 screws','4 cage screws','4 cage screws'],['Detail','3.75× finer','3.75× finer','Coarser'],['Strength margin','—','~3× dry, 6–8× greased','plenty (no sliding)']]},
  stand:{name:'Stand joint',vers:[['standold','Today'],['standnew','V4']],
   text:{standold:['Today: loose half-dovetail','Only the outer side hooks the rail. The inner side has a gap, so the stand rocks.'],
    standnew:['V4: a wedge locks it','A tapered strip fills the gap. Push it in and the stand is pulled down and in. Base unchanged.']},
@@ -146,8 +146,8 @@ async function scene(key){
  return {g,map};
 }
 const EX={today:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],axle:[0,.055,0],idlers:[0,.045,0],pulley:[0,.035,0],belt:[0,.035,0],motor:[0,.02,0],sled:[0,.01,0]},
- gear:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],belt:[0,.045,0],pulley:[0,.04,0],motor:[0,.035,0],wedge:[0,.055,0]},
- direct:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],motor:[0,.035,0],wedge:[0,.055,0]},
+ gear:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],belt:[0,.045,0],pulley:[0,.05,0],motor:[0,.0,0],roof:[0,.025,0]},
+ direct:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],collar:[0,.025,0],motor:[0,.0,0]},
  standnew:{gib:[0,0,.13]},};
 async function show(){
  $('load').style.display='grid';
@@ -175,7 +175,7 @@ function apply(){
  clip.constant=state.cut?(topic==='stand'?.03:-.003):10;
 }
 function delta(n){const a=new THREE.Box3().setFromObject(parts[n]).getCenter(new THREE.Vector3());parts[n+'_end'].visible=true;const b=new THREE.Box3().setFromObject(parts[n+'_end']).getCenter(new THREE.Vector3());parts[n+'_end'].visible=false;return b.sub(a)}
-const TILT={today:1/90,gear:0,direct:.0031};   // radians the edge tips under a push (reasoned), shown x5
+const TILT={today:1/90,gear:0,direct:.002};   // radians the edge tips under a push (reasoned), shown x5
 function panel(){
  const t=T[topic],x=t.text[ver];const plat=topic==='platter',st=topic==='stand',bl=topic==='belt';
  let h=`<h2>${x[0]}</h2><div>${x[1]}</div><div class="act">`;

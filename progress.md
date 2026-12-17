@@ -39,6 +39,17 @@ scenes from `python tools/make-v4-viewer.py` (venv `C:/Users/timha/AppData/Local
 trimesh) then embedded glTF `.json` (artifact refuses `.glb`; the page repacks them to GLB because the
 artifact CSP blocks `data:` fetches). 2026-12-16 Tim asked: wear/friction of gear platter on pads, and
 what the gib is for (answered in chat; no change).
+**2026-12-16 Tim rejected V4 direct + the wedge:** "Our old design with the solid little connector
+piece to the motor and the hex indent was a great design and had virtually zero wobble. ... our old
+motor cage design was great." -> single gear = today's V3 (collar + hex taper + cage), unchanged.
+V4 gear reworked (builder, branch `design-v4cage`, worktree `C:/Users/timha/AppData/Local/Temp/claude/wt/polar-cnc-plotter-v4cage`):
+wedge -> old-style cage (motor hangs from a roof by its 4 face screws, slides in slots for belt
+tension), pads + spindle kept. MERGED 4d28ee8 (e7373a0 cage + separate roof `roof_gear.stl` on 4
+pins, motor slides ±3; 1727a75 four 4.5 mm key slots through the gear wheel face over the roof screws
+at one wheel angle + rim notch, since the heads sit under the wheel). All chk_* as required.
+Viewer updated (version 1797477279-695f): "Single gear" tab = today's V3 (frame_base + collar),
+V4 gear shows the roof. NOT verified: real screw head height, pads sliding over the key slots,
+pin fit 3.0 in 3.4, no slicer run. Worktree folder left for the weekly sweep (Permission denied).
 **2026-12-11: waiting for a 3D printer.** Tim: "I think I can't do much until I have access to a 3D
 printer." Talked only (Tim: "Talk to me first don't change anything"); nothing changed. Open questions
 for Tim from that talk: (a) buy two 623ZZ bearings (3×10×4) to replace the toothed idler + pink
