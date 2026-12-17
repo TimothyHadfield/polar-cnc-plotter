@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Polar plotter V4 in 3D</title>
-<meta name="claude:search" content="An interactive 3D viewer comparing a home-built polar pen plotter's current parts with proposed V4 parts. Switch between today's gear drive, the new gear base with its motor cage printed in, and the kept single-gear design, pull the parts apart, cut them open, spin the platter, press its edge to see it rock, and watch a wedge lock a stand and tighten a belt. New parts are coloured pink, parts that go away amber.">
+<meta name="claude:search" content="An interactive 3D viewer comparing a home-built polar pen plotter's current parts with proposed V4 parts. Switch between today's gear drive, the new gear base with its motor cage printed in, and the kept single-gear design, pull the parts apart, cut them open, spin the platter, press its edge to see it rock, watch a wedge lock a stand and tighten a belt, and press the pen to see the new carriage's printed spring bend. New parts are coloured pink, parts that go away amber.">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8ecf6);--soft:light-dark(#4a5878,#a9b4cf);--line:light-dark(#d6dcea,#22325e);--acc:#e0115f;--amb:#e8a317}
@@ -91,7 +91,16 @@ const P={
  belt:{blocks:[MET,'','Bearing blocks',''],plate:[GREEN,'','Your carriage plate','Unchanged: the bridge clips over its pegs.'],rods:[MET,'','Rods',''],
   bridge:[NEW,'new','Belt bridge','Clips over the plate\'s pegs. Belt ends drop into toothed slots. No zip ties.'],
   slider:['#7b5cd6','new','Sliding block','Holds one belt end. The wedge pushes it to take up slack.'],
-  wedge:['#1fa39a','new','Tension wedge','Push it in: 3:1 advantage, about 2.5 mm of belt take-up.'],belt:[BELT,'','Belt','']}
+  wedge:['#1fa39a','new','Tension wedge','Push it in: 3:1 advantage, about 2.5 mm of belt take-up.'],belt:[BELT,'','Belt','']},
+ carriage:{blocks:[MET,'','Bearing blocks','4 SC8UU blocks on the rods. Unchanged.'],rods:[MET,'','Rods','8 mm, unchanged.'],
+  plate:[GREEN,'','Snap plate','Snaps onto the 4 bearing blocks: pegs in their screw holes, springy barbed jaws hook behind them. No screws, no tape. Belt pegs unchanged.'],
+  frame:[NEW,'new','Stage holder','Redrawn for your stage (17.3 mm deep). Clicks into the plate with 4 fingers, straps hug the end caps, 2 guide slots for the pen head.'],
+  stage:[DARK,'','Linear stage','Your DVD-style micro stage, as measured.'],slider:['#555a63','','Stage slider','25.2 Ã— 10.3 face with 4 small holes. It moves the pen up and down.'],
+  head:['#f28bb0','new','Pen head','One print. A cap with 4 pegs that press into the slider\'s holes, a printed spring (2 thin strips), a hard stop at 3.5 mm, and 2 tongues that ride in the holder\'s slots.'],
+  collet:['#1fa39a','new','Collet','Split sleeve that grips the pen. One size per pen: 8 to 16 mm.'],
+  sleeve:['#7b5cd6','new','Knurled sleeve','Screw it down and it squeezes the collet onto the pen.'],
+  pen:[WHITE,'','Pen','9.5 mm pen shown.'],
+  bridge:['#e0a020','','Belt bridge','From the Belt tab: clips over the plate\'s pegs.']}
 };
 const T={
  platter:{name:'Platter',vers:[['today','Today (gear)'],['gear','V4 gear'],['direct','Single gear']],
@@ -106,9 +115,13 @@ const T={
   cmp:[['Fit','~0.5 mm play','Tight'],['Take apart','Slide off','Pull the tab, slide off'],['Reprint','—','2 stands + 2 strips']]},
  belt:{name:'Belt',vers:[['belt','V4']],
   text:{belt:['V4: clip-on belt bridge','Today each belt end wraps a peg and is zip-tied. The bridge holds both ends in toothed slots; a wedge tightens it.']},
-  cmp:[['Today','Zip ties, hard to tighten'],['V4','Clip on, push wedge'],['Reprint','4 small parts, same carriage']]}
+  cmp:[['Today','Zip ties, hard to tighten'],['V4','Clip on, push wedge'],['Reprint','4 small parts, same carriage']]},
+ carriage:{name:'Carriage',vers:[['carriage','V4']],
+  text:{carriage:['V4 carriage + spring pen head','Plate snaps onto the bearing blocks, the holder clicks into the plate, the pen head pegs onto your stage\'s slider. Press the pen to watch the spring.']},
+  cmp:[['Fits your stage','Built from your measurements (17.3 deep, 10.3 slider)'],['Held by','Snaps and pegs: no screws, no tape'],['Spring','3.5 mm travel, then a hard stop'],
+   ['Wobble fix','2 tongues in slots + 8 mm shorter pen reach'],['Not tested','How hard the 4 pegs grip: print the small fit-test cap first']]}
 };
-const FILES={today:1,gear:1,direct:1,standold:1,standnew:1,belt:1};
+const FILES={today:1,gear:1,direct:1,standold:1,standnew:1,belt:1,carriage:1};
 const SPIN=['wheel','paper','ring'];
 const C=new THREE.Vector3(0,0,-0.003);   // platter axis (x 0, world y 3 mm)
 const cv=document.getElementById('c'),stage=document.getElementById('stage');
@@ -139,60 +152,68 @@ async function scene(key){
  const g=cache[key].clone(true);const map={};
  const ms=[];g.traverse(o=>{if(o.isMesh)ms.push(o)});
  ms.forEach(o=>{if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();const n=o.name.replace(/_\d+$/,'');const info=P[key][n]||P[key][n.replace('_end','')];
-  if(n.endsWith('_end')){o.visible=false;map[n]=o;return}
-  o.material=mat(info?info[0]:PLA);o.userData.key=n;
-  const back=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:new THREE.Color(info?info[0]:PLA).multiplyScalar(.45),side:THREE.BackSide,clippingPlanes:[clip]}));back.userData.key=n;o.add(back);
+  const k=n.replace(/_end$/,'');
+  o.material=mat(info?info[0]:PLA);o.userData.key=k;if(n.endsWith('_end'))o.visible=false;
+  const back=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:new THREE.Color(info?info[0]:PLA).multiplyScalar(.45),side:THREE.BackSide,clippingPlanes:[clip]}));back.userData.key=k;o.add(back);
   o.userData.home=o.position.clone();map[n]=o});
  return {g,map};
 }
+const EXC={plate:[0,0,.015],frame:[0,0,.04],stage:[0,0,.06],slider:[0,0,.06],head:[0,0,.09],sleeve:[0,-.03,.09],collet:[0,-.05,.09],pen:[0,-.1,.09],bridge:[0,0,-.02]};
 const EX={today:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],axle:[0,.055,0],idlers:[0,.045,0],pulley:[0,.035,0],belt:[0,.035,0],motor:[0,.02,0],sled:[0,.01,0]},
  gear:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],belt:[0,.045,0],pulley:[0,.05,0],motor:[0,.0,0],roof:[0,.025,0]},
  direct:{wheel:[0,.08,0],paper:[0,.08,0],ring:[0,.09,0],collar:[0,.025,0],motor:[0,.0,0]},
- standnew:{gib:[0,0,.13]},};
+ standnew:{gib:[0,0,.13]},
+ carriage:EXC};
 async function show(){
  $('load').style.display='grid';
  const {g,map}=await scene(ver);$('load').style.display='none';
  if(root)S.remove(root);root=new THREE.Group();S.add(root);parts=map;
  pivot=new THREE.Group();pivot.position.copy(C);root.add(pivot);
  for(const [n,o] of Object.entries(map)){ if(SPIN.includes(n)&&topic==='platter'){o.position.sub(C);o.userData.home=o.position.clone();pivot.add(o)} else root.add(o)}
- state.ex=topic==='platter'?.6:0;state.cut=topic==='stand';state.tilt=0;state.t=0;state.spin=false;frame();panel();apply();
+ state.ex=topic==='platter'?.6:topic==='carriage'?.5:0;state.cut=topic==='stand';state.tilt=0;state.t=0;state.spin=false;frame();panel();apply();
 }
 function frame(){
- const box=new THREE.Box3();const f=topic==='stand'?['stand','gib']:topic==='belt'?['bridge','slider','wedge']:['wheel','base'];
+ const box=new THREE.Box3();const f=topic==='stand'?['stand','gib']:topic==='belt'?['bridge','slider','wedge']:topic==='carriage'?['frame','head','pen']:['wheel','base'];
  for(const n of f)if(parts[n])box.expandByObject(parts[n]);
  const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()).length();
  if(topic==='stand'){c.set(.106,-.002,.03);ctl.target.copy(c);cam.position.set(c.x+.004,c.y+.006,c.z+.05)}
+ else if(topic==='carriage'){ctl.target.copy(c);cam.position.copy(c).addScaledVector(new THREE.Vector3(.62,.28,.73),s*1.8)}
  else if(topic==='belt'){ctl.target.copy(c);cam.position.set(c.x+.04,c.y+.03,c.z-.1)}
  else{ctl.target.set(0,.04,0);cam.position.set(.3,.18,.37)}
  ctl.update();
 }
 function apply(){
  const ex=EX[ver]||{};
- for(const [n,o] of Object.entries(parts)){if(!o.userData.home)continue;const v=ex[n]||[0,0,0];o.position.copy(o.userData.home).add(new THREE.Vector3(...v).multiplyScalar(state.ex))}
+ for(const [n,o] of Object.entries(parts)){if(!o.userData.home)continue;const v=ex[n.replace(/_end$/,'')]||[0,0,0];o.position.copy(o.userData.home).add(new THREE.Vector3(...v).multiplyScalar(state.ex))}
  if(ver==='belt'&&parts.slider_end)for(const n of['slider','wedge']){const a=parts[n];if(!a.userData.d)a.userData.d=delta(n);
   a.position.copy(a.userData.home).addScaledVector(a.userData.d,state.t)}
+ if(ver==='carriage'&&parts.head_end){const on=state.t>=.5;parts.head.visible=!on;parts.head_end.visible=on;
+  const a=parts.slider;if(!a.userData.d)a.userData.d=delta('slider');a.position.addScaledVector(a.userData.d,state.t)}
  if(pivot)pivot.rotation.z=state.tilt;
- clip.constant=state.cut?(topic==='stand'?.03:-.003):10;
+ if(topic==='carriage')clip.normal.set(-1,0,0);else clip.normal.set(0,0,-1);
+ clip.constant=state.cut?(topic==='stand'?.03:topic==='carriage'?0:-.003):10;
 }
 function delta(n){const a=new THREE.Box3().setFromObject(parts[n]).getCenter(new THREE.Vector3());parts[n+'_end'].visible=true;const b=new THREE.Box3().setFromObject(parts[n+'_end']).getCenter(new THREE.Vector3());parts[n+'_end'].visible=false;return b.sub(a)}
 const TILT={today:1/90,gear:0,direct:.002};   // radians the edge tips under a push (reasoned), shown x5
 function panel(){
- const t=T[topic],x=t.text[ver];const plat=topic==='platter',st=topic==='stand',bl=topic==='belt';
+ const t=T[topic],x=t.text[ver];const plat=topic==='platter',st=topic==='stand',bl=topic==='belt',ca=topic==='carriage';
  let h=`<h2>${x[0]}</h2><div>${x[1]}</div><div class="act">`;
- if(ver!=='standold')h+=`<label>${bl?'Push the wedge in':st&&ver==='standnew'?'Pull the gib out':'Pull apart'}<input type="range" id="ex" min="0" max="1" step=".01" value="${state.ex}"></label>`;h+=`<div class="row">`;
+  if(ver!=='standold')h+=`<label>${bl?'Push the wedge in':st&&ver==='standnew'?'Pull the gib out':'Pull apart'}<input type="range" id="ex" min="0" max="1" step=".01" value="${state.ex}"></label>`;h+=`<div class="row">`;
  if(plat)h+=`<button id="spin" aria-pressed="false">Spin</button><button id="push" aria-pressed="false">Press the edge</button>`;
  if(!bl)h+=`<button id="cut" aria-pressed="${state.cut}">Cut open</button>`;
+ if(ca)h+=`<button id="press" aria-pressed="false">Press the pen</button>`;
  h+=`<button id="reset">Reset view</button></div><div id="pmsg" class="key"></div></div><div class="cmp">`;
  const vi=t.vers.findIndex(v=>v[0]===ver);
  if(t.vers.length>1)h+=`<table><tr><th></th>${t.vers.map((v,i)=>`<th class="${i===vi?'on':''}">${v[1]}</th>`).join('')}</tr>${t.cmp.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((c,i)=>`<td class="${i===vi?'on':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
  else h+=t.cmp.map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
  h+=`</div><div class="key">Tap a part for what it is.<i style="background:${NEW}"></i>new<i style="background:${OLD}"></i>goes away</div>`;
  $('side').innerHTML=h;
+ if(ca)$('press').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);state.t=on?1:0;$('pmsg').textContent=on?'The stage pushes 3.5 mm further down. The pen stays on the paper, the spring strips bend, and the stop catches it.':'';apply()};
  if($('ex'))$('ex').oninput=e=>{bl?state.t=+e.target.value:state.ex=+e.target.value;apply()};
  if(plat){$('spin').onclick=e=>{state.spin=!state.spin;e.target.setAttribute('aria-pressed',state.spin)};
   $('push').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);state.tilt=on?TILT[ver]*5:0;
    $('pmsg').textContent=on?(ver==='today'?'Rocks about 1 mm at the pen (shown 5× bigger).':ver==='gear'?'Sits on the pads: does not move.':'Tips 0.28 mm onto a pad, then stops (shown 5× bigger).'):'';apply()}}
- if(!bl)$('cut').onclick=e=>{state.cut=!state.cut;e.target.setAttribute('aria-pressed',state.cut);apply()};
+ if(!bl)$('cut').onclick=e=>{state.cut=!state.cut;e.target.setAttribute('aria-pressed',state.cut);if(ca&&state.cut){state.ex=0;$('ex').value=0}apply()};
  $('reset').onclick=frame;
  $('vers').innerHTML=t.vers.map(v=>`<button data-v="${v[0]}" aria-pressed="${v[0]===ver}">${v[1]}</button>`).join('');
  $('vers').querySelectorAll('button').forEach(b=>b.onclick=()=>{ver=b.dataset.v;$('tip').style.display='none';show()});
@@ -213,7 +234,7 @@ cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
 // labels on new / old parts
 const LB=$('labels');
 function labels(){let h='';const w=cv.clientWidth,hh=cv.clientHeight;
- const used=[];for(const [n,o] of Object.entries(parts)){const i=P[ver][n];if(!i||!i[1]||!o.visible)continue;
+ const used=[];for(const [n,o] of Object.entries(parts)){const i=P[ver][n.replace(/_end$/,'')];if(!i||!i[1]||!o.visible)continue;
   const p=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());if(n==='base'){const b=new THREE.Box3().setFromObject(o);p.set(b.max.x*.5,.006,b.max.z*.7)}if(n==='stand')p.set(.135,.03,0);
   p.project(cam);if(p.z>1)continue;let x=(p.x+1)/2*w,y=(1-p.y)/2*hh;while(used.some(u=>Math.abs(u[0]-x)<130&&Math.abs(u[1]-y)<24))y+=24;used.push([x,y]);h+=`<div class="lb ${i[1]}" style="left:${x}px;top:${y}px">${i[2].replace(/^(Today's|V4) /,'').replace(/ \(.*\)$/,'')}</div>`}
  LB.innerHTML=h}

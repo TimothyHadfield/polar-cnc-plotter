@@ -40,6 +40,11 @@ SCENES = {
       ("slider", "belt_slider(slider_xs(0));"), ("slider_end", "belt_slider(slider_xs(1));"),
       ("wedge", "belt_wedge(0);"), ("wedge_end", "belt_wedge(1);"),
       ("belt", "intersection() { v4_belt(0, 0.5); translate([-45, 0, 0]) cube([90, 200, 300]); }")]),
+  # V4 carriage + spring pen head (cad/v4-carriage.scad); *_end = pressed (v4c_press = 1: slider 3.5 mm lower, pen stays on the paper)
+  "carriage": ("v4-carriage.scad", {}, [(n, f"v4c_show_{n}();") for n in
+      ["blocks", "plate", "stage", "slider", "frame", "head", "collet", "sleeve", "pen", "bridge"]]
+      + [("rods", "for (z = [rod_lo, rod_hi]) translate([-45, rod_y, z]) rotate([0, 90, 0]) cylinder(d = 8, h = 90, $fn = 32);")]
+      + [(n + "_end", f"v4c_press = 1; v4c_show_{n}();") for n in ["head", "slider"]]),
 }
 
 def run(job):

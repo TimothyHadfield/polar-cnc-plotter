@@ -50,6 +50,17 @@ at one wheel angle + rim notch, since the heads sit under the wheel). All chk_* 
 Viewer updated (version 1797477279-695f): "Single gear" tab = today's V3 (frame_base + collar),
 V4 gear shows the roof. NOT verified: real screw head height, pads sliding over the key slots,
 pin fit 3.0 in 3.4, no slicer run. Worktree folder left for the weekly sweep (Permission denied).
+**2026-12-17 Tim:** "one thing we need to get down is the new carraige connector to the bearings and
+the pen-holder spring thing. could you show me an artifact that covers that well?" -> DONE:
+`cad/v4-carriage.scad` (162bc90, merged 09feccb; carriage-2 untouched) on Tim's 11-16 stage measurements:
+V3 snap plate unchanged, stage holder redrawn for 17.3 deep stage, pen head = 10.4 cap with 4 octagon pegs
+into the slider holes + V3 flexure (3.5 mm to stop) + 2 tongues in holder slots, pen reach 8.4 mm shorter.
+All chk_* as designed. STLs carriage_/penhead_/collet_ in build/v4/stl. Viewer: "Carriage" topic in
+https://claude.ai/artifact/E58B9diLyUaf9LP1oGdG3n (pull apart, cut open = section at x 0, Press the pen =
+v4c_press 1 pose: slider + head 3.5 mm down, pen stays); export scene `carriage` in tools/make-v4-viewer.py.
+NOT verified: peg grip (nothing clips the head; print penhead_fit_cap first), tongue stiffness gain (0.3 play),
+head hits holder straps ~2 mm before stage ends, 29 mm cap bridge unsliced, SC8UU/nut-screw/motor sizes assumed.
+Tim was annoyed it took ~2 h: next time show the current design first and redesign alongside.
 **2026-12-11: waiting for a 3D printer.** Tim: "I think I can't do much until I have access to a 3D
 printer." Talked only (Tim: "Talk to me first don't change anything"); nothing changed. Open questions
 for Tim from that talk: (a) buy two 623ZZ bearings (3×10×4) to replace the toothed idler + pink
