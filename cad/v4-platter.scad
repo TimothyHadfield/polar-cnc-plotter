@@ -81,7 +81,8 @@
 //
 // ======================================================================= PARTS
 // Gear (12-16): PRINT v4 base_gear (walls of the motor cage printed with it, 4 pins on top),
-//         wheel_gear, roof_gear (separate flat print, top face down, no supports) + today's clamp ring.
+//         wheel_gear (4 key slots 4.5 wide through the face + a rim notch, 12-16), roof_gear (separate
+//         flat print, top face down, no supports) + today's clamp ring.
 //         OWNED: platter NEMA 17 + its 4 M3 face screws (as in today's cage), one 16T aluminium pulley
 //         (he has 5), one 220 mm GT2 loop (he has 2).
 //         NO LONGER NEEDED: 3 mm rod (no cutting), idler + stand-in, sled, sled's 4 M3x8 + nuts, collar 3.
@@ -104,12 +105,12 @@
 //           (4 pins into its holes), motor hanging into the cage; cord out the open back into the clips
 //           (push it under each L-hook from alternate sides).  4 belt over the wheel's 60T ring; lower the
 //           wheel onto the spindle, hooking the belt over the pulley; it settles on the 3 pads.
-//           5 belt tension: the 4 screws are snug (the motor slides only under a firm push); reach in
-//           from the open back and push the motor body away from the wheel until the belt is taut;
-//           the screws' friction holds it.  6 pad, paper, clamp ring as today.
-//           OPEN POINT (same in gr_roof, never printed): the screw heads lie under the wheel (r 57 and
-//           87 from the centre), so they cannot be TIGHTENED with the wheel on; only "snug + push"
-//           works. NOT verified that snug screws hold ~10 N of belt pull.
+//           5 belt tension: screws loose; reach in from the open back and slide the motor away from
+//           the wheel until the belt is taut; turn the wheel until the notch on its rim points at the
+//           motor (back-left, over the cage's outer wall): the 4 slots in the wheel face are then over
+//           the 4 screw heads; tighten them through the slots with a 2.5 hex key / small screwdriver
+//           (key path checked at both slide ends: chk_key_wheel, chk_key_drive).  6 pad, paper, clamp
+//           ring as today (they cover the slots). Re-tension later: clamp ring, paper, pad off, same.
 //         Apart: lift the wheel off, lift the roof off the pins with the motor hanging on it.
 // [Direct, REJECTED 12-16:]
 // Direct: 1 motor into its pocket, plug toward the Uno (+x notch), hooks click.  2 wedge into the -x
@@ -196,14 +197,18 @@
 // with a plain STL), so "no supports" is from the geometry: every overhang is <= 45 deg or <= 1.3 mm.
 // 12-16 cage: cage walls are plain vertical walls with an open top, the roof prints flat top face down
 // (every hole and the boss channel open upward): no supports by geometry, no slicer run. NOT verified:
-// pin fit (3.0 pin in a 3.4 hole, gr_roof's numbers, unprinted), snug screws holding the belt tension.
+// pin fit (3.0 pin in a 3.4 hole, gr_roof's numbers, unprinted); the motor's real screw heads (ASSUMED
+// M3 socket/pan, top ~0.5 under the roof top); the 4.5 key slots crossing the track rings: pads sliding
+// over them assumed smooth (slot 4.5 vs pad 12), not tried.
 //
 // CLASH CHECKS 2026-12-16, GEAR WITH THE CAGE (OpenSCAD 2021.01 CGAL, motor at BOTH ends of its +-3 slot
 // travel, slide support): EMPTY: chk_env, chk_wheel_base (incl. cage walls + pins), chk_wheel_motor
 // (+ pulley), chk_wheel_belt, chk_wheel_roof, chk_belt_base (belt vs base + roof), chk_pulley_base,
 // chk_pulley_roof, chk_motor_base (body + plug vs walls, pocket floor), chk_motor_roof (motor 0.02 down:
 // boss in its channel, shaft in its slot), chk_roof_base (roof 0.02 up: pins free in their 3.4 holes),
-// chk_cage_stands (walls + roof vs both stands), chk_wheel_stands. NOT EMPTY as they must be:
+// chk_cage_stands (walls + roof vs both stands), chk_wheel_stands, chk_key_wheel + chk_key_drive (a 2.5
+// key straight down through each wheel slot to each head, both slide ends: misses wheel, roof, belt,
+// pulley). NOT EMPTY as they must be: chk_key_offangle (wheel 10 deg off: the keys hit it),
 // chk_pads_touch (3 pads carry the wheel), chk_motor_hangs (motor 0.2 up meets the roof: it hangs
 // from it), chk_roof_seat (roof 0.2 down meets the wall tops: it sits on them).
 // The wedge checks (chk_wheel_wedge, chk_wedge_base, chk_wedge_motor) are direct-only now.
@@ -492,6 +497,16 @@ module v4_ring60() {
   translate([0, 0, zt - 1.6]) cylinder(d1 = od + 3.2, d2 = od, h = 1.6 + 0.01, $fn = 96);   // lower flange, 45 deg
   translate([0, 0, v4_ring_bot - v4_W]) cylinder(d = od + 3.2, h = zt - 1.6 - (v4_ring_bot - v4_W) + 0.01, $fn = 96);
 }
+// Key access (12-16): the roof's 4 screw heads lie under the wheel. 4 slots through the wheel line up
+// with them at ONE wheel angle (wheel turned so the rim notch points at the motor, 150 deg = the
+// model's 0 turn). Each slot covers its head at both ends of the +-3 motor slide (hull along the belt
+// line). They miss the 6 ribs (nearest: rib at 150 deg, >= 3 deg clear); they DO cross the track
+// rings (the head radii r 54-60 / 85-91 are set by the motor's place, not by the wheel's angle): a
+// 4.5 slot over a 12 mm pad leaves the pad carried on both sides. Hidden under pad + paper.
+v4_key_d = 4.5;                                 // M3 hex key 2.5 / small screwdriver; not the head (5.5)
+module v4_key_slots() rotate(v4_gang) for (sx = [-1, 1], sy = [-1, 1])
+  hull() for (m = [v4_mmin, v4_mmax]) translate([m + sx * 15.5, sy * 15.5, -1]) cylinder(d = v4_key_d, h = w_h + disc_t + 2, $fn = 24);
+module v4_mark() rotate(v4_gang) translate([ring_out, 0, -1]) rotate(45) translate([-0.7, -0.7, 0]) cube([1.4, 1.4, bead_z + 1]);   // V groove ~1 deep up the rim, under the bead
 module v4_ringband(r) difference() { cylinder(r = r[1], h = w_h, $fn = 240); translate([0, 0, -1]) cylinder(r = r[0], h = w_h + 2, $fn = 240); }
 module v4_wheel() {
   fx = shaft_flat + bore_fit - (shaft_d + bore_fit) / 2;
@@ -512,6 +527,8 @@ module v4_wheel() {
       // spindle bore, blind; lead-in at the mouth
       translate([0, 0, v4_ring_bot - v4_W - 1]) cylinder(d = v4_sp_d + v4_sp_fit, h = v4_sp_ceil - v4_ring_bot + 1, $fn = 96);
       translate([0, 0, v4_ring_bot - v4_W - 0.01]) cylinder(d1 = v4_sp_d + v4_sp_fit + 2, d2 = v4_sp_d + v4_sp_fit, h = 1, $fn = 96);
+      v4_key_slots();   // 12-16: tighten the roof screws through the face
+      v4_mark();        // rim notch: points at the motor when the slots line up
     } else {
       // D-bore, Tim's collar fit (shaft_d + bore_fit, flat at the same place), blind, 2.2 over the tip
       translate([0, 0, -1]) intersection() {
@@ -647,6 +664,12 @@ module chk_motor_hangs()  if (drive == "gear") for (m = v4_mchk) intersection() 
 module chk_roof_base()    if (drive == "gear") intersection() { translate([0, 0, 0.02]) v4_roof(); v4_base(); }   // EMPTY: pins free in 3.4 holes (0.02 up: the faces touch by design)
 module chk_roof_seat()    if (drive == "gear") intersection() { translate([0, 0, -0.2]) v4_roof(); v4_base(); }   // NOT empty: roof sits on the wall tops
 module chk_pulley_roof()  if (drive == "gear") intersection() { v4_roof(); union() for (m = v4_mchk) v4_pulley(m); }   // EMPTY (0.5 over the roof)
+// key access: a 2.5 hex key (cylinder) straight down from above the face to each head's top (roof_top
+// - 0.5, head sunk in its 6.5 pocket), at both ends of the motor slide; wheel at the slots' angle (0)
+module v4_keys() for (m = v4_mchk, sx = [-1, 1], sy = [-1, 1]) v4_local() translate([m + sx * 15.5, sy * 15.5, v4_roof_top - 0.5]) cylinder(d = 2.5, h = 40, $fn = 16);
+module chk_key_wheel()    if (drive == "gear") intersection() { v4_keys(); translate([0, center_y, v4_W]) v4_wheel(); }   // EMPTY
+module chk_key_drive()    if (drive == "gear") intersection() { v4_keys(); union() { v4_roof(); for (m = v4_mchk) { v4_belt(m); v4_pulley(m); } } }   // EMPTY
+module chk_key_offangle() if (drive == "gear") intersection() { v4_keys(); translate([0, center_y, v4_W]) rotate(10) v4_wheel(); }   // NOT empty: only one wheel angle works
 module chk_cage_stands()  if (drive == "gear") intersection() { union() { v4_local() v4_cage_walls(); v4_roof(); } union() { stand_right(); stand_left(); } }   // EMPTY
 module chk_wheel_stands() intersection() { union() { v4_wheel_at(0); translate([0, center_y, v4_W + w_h + disc_t + pad_t + paper_t + 0.1])
                                              rotate_extrude($fn = 240) polygon([[0, -10.5], [cr_out + 0.01, -10.5], [cr_out + 0.01, cr_t], [0, cr_t]]); }   // clamp ring swept, hooks (to -10) incl.
@@ -691,3 +714,6 @@ if (part == "chk_roof_base")    chk_roof_base();
 if (part == "chk_roof_seat")    chk_roof_seat();
 if (part == "chk_pulley_roof")  chk_pulley_roof();
 if (part == "chk_cage_stands")  chk_cage_stands();
+if (part == "chk_key_wheel")    chk_key_wheel();
+if (part == "chk_key_drive")    chk_key_drive();
+if (part == "chk_key_offangle") chk_key_offangle();
