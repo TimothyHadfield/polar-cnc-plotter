@@ -345,3 +345,16 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   the motor and the hex indent was a great design ... our old motor cage design was great." ->
   single gear = today's V3 unchanged; V4 gear = old-style cage walls in the base + separate roof
   (motor on its 4 screws, slide ±3 for belt), key slots in the wheel (merge 4d28ee8). Viewer updated.
+
+## 2026-12-17 · V4 carriage + spring pen head, Carriage tab in the 3D viewer
+- **Asked:** "one thing we need to get down is the new carraige connector to the bearings and the
+  pen-holder spring thing. could you show me an artifact that covers that well?" Then: "why is this
+  taking so long ... it's just 2 artifact?" (the builder ran ~1 h 55 min incl. OpenSCAD clash renders).
+- **Decided:** the old carriage-2 used guessed stage sizes (cap rattles 3.8 mm, holder hits the 17.3 stage),
+  so redo it on Tim's 11-16 measurements in a NEW file before showing it.
+- **Built:** `cad/v4-carriage.scad` (162bc90, merge 09feccb): V3 snap plate unchanged, holder for the measured
+  stage, pen head with 4 pegs into the slider holes, V3 flexure (3.5 mm stop), 2 guide tongues, pen reach
+  -8.4 mm. Viewer Carriage tab (b4f5461): pull apart, cut open (x = 0 section), Press the pen (pressed pose swap).
+- **Verified how:** all chk_* as designed (builder); viewer headless chrome at iPhone 15 + 1440 px, no exceptions,
+  no overflow, screenshots looked at. Tests 12-20 (see progress Map).
+- **Open:** peg grip untested (print `penhead_fit_cap`); V4 decisions in review §10 are still Tim's.

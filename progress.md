@@ -1,7 +1,8 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-11-15 (checkpoint after the V3 + software waves). For Claude only; Tim doesn't read
+_Last updated 2026-12-20 (checkpoint after V4 design review, V4 cage rework, V4 carriage + 3D viewer;
+nothing waiting to be built, V4 decisions are Tim's). For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -120,6 +121,8 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
 | V3 hardware (cad) | designed, merged, NOT printed | stands 3 (wire clips, tray pockets), cable chain + tray, carriage 2 (snap, no screws), spring pen head + collets, switch mount, board cover |
 | V2 | frozen | `cad/printed-frame-v2.scad`, `build/v2/stl/` |
 | Machine | V2 built; all axes move | `$$` never read by Claude; nothing of 11-14/15 run on it |
+| V4 proposals (cad) | designed, merged, NOT printed, awaiting Tim | `cad/v4-frame.scad` (stand gib, belt bridge), `cad/v4-platter.scad` (gear base with cage + roof; direct REJECTED), `cad/v4-carriage.scad` (snap plate, stage holder for the measured stage, peg-on spring pen head); STLs `build/v4/stl/`; review `docs/design-review-2026-12-15.md` |
+| V4 3D viewer | private artifact | https://claude.ai/artifact/E58B9diLyUaf9LP1oGdG3n (Platter / Stand joint / Belt / Carriage); source `docs/v4-viewer.html`; scenes `tools/make-v4-viewer.py <scene>` (~6 min for carriage) |
 | Ideas artifacts | private | upgrades https://claude.ai/artifact/McW2e5CAoqo8RtPp6u54a1 · more ideas (gear reduction, sand table deep-dive, WiFi) https://claude.ai/artifact/HBpKibNKhBnTWh7uVMuFcS |
 
 ## Authorized next steps
@@ -139,6 +142,12 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
 - "If I click "set center" after the center has been calibrated, automatically move the pen to the
   center, don't mess with or change any calibration settings. Calibration can only be changed if you
   re-do calibration." (11-16)
+- Don't redesign parts that already work: "Our old design with the solid little connector piece to the
+  motor and the hex indent was a great design and had virtually zero wobble. I also don't know why you
+  did the motor wedge design. our old motor cage design was great." (12-16). New designs go in new files
+  until he approves ("make sure our old design is kept until I approve something", 12-15).
+- Show something fast: "why is this taking so long, your projects never take 2 hours to complete. it's
+  just 2 artifact?" (12-17) -> show the existing design right away; run slow CAD redesign alongside.
 - Global rules apply (`~/.claude/CLAUDE.md`).
 
 ## Traps
@@ -233,6 +242,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
 ## Rejected / parked
 - ~~Short NEMA motors~~ · 2026-10-25 · keep the 42 Ncm motors with direct drive.
 - ~~Whiteboard loop, Showcase page~~ · 2026-11-15 · need a bought sheet / Tim's photos; not built.
+- ~~V4 direct-drive platter + motor wedge~~ · 2026-12-16 · Tim: today's hex collar + motor cage have virtually zero wobble; single gear = today's V3.
 - ~~Moving the X motor to the other side~~ · 2026-11-14 · only moves the stop; app draws on the idler side.
 
 ## Map
@@ -241,8 +251,8 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
 - CAD: `cad/printed-frame.scad` (live/V3 frame), `cad/printed-frame-v2.scad` (frozen),
   `cad/cable-chain.scad`, `cad/carriage-2.scad`, `cad/extras.scad`, `cad/plotter-parts.scad`;
   plates `build/print/*.3mf`. Bambu CLI slice recipe: chat.md 11-15.
-- Tests: `node --test tests/*.test.mjs` · last run 2026-11-15: **181 passed / 0 failed** (one GRBL
-  timing flake seen once, clean on rerun).
+- Tests: `node --test tests/*.test.mjs` (from PowerShell pass `(Get-ChildItem tests\*.test.mjs | % FullName)`;
+  piping through Select-String with 2>&1 loses the output) · last run 2026-12-20: **217 passed / 0 failed**.
 - Calibrate browser check: `node tools/check-calibrate.mjs phone|desktop <outdir> [baseUrl]`
   (Playwright WebKit on `sim.html?v=2`, ~3 min, background; 59 checks as of 11-15).
 - Connect check: `node tools/check-connect.mjs <outdir> [baseUrl]` (5 checks).
