@@ -371,3 +371,13 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
 - **Verified how:** footprint/overlap check in the packer; Bambu CLI slice refused the presets (-17, "printer not
   compatible with the process preset"), so no time/weight/support check: ~2.5 h is an estimate from plate9+10.
 - **Open:** what printed and how the pegs, snaps and chain fit.
+
+## 2026-12-21 (later) · locking pen head + gear base 2 (from the root manager chat, two builders)
+- **Asked:** "go ahead and make the recommended changes to the design. also take a look at the double-gear plan and base
+  plate system again because I wasn't too happy with that our recent few times around. Make the recommended changes to that aswell."
+- **Decided:** T-tabs lock the head into the frame (no screws); platter back on his hex, held by an unplugged spare motor
+  used as a bearing, second motor drives by belt; both his cages; springs instead of the gib. Old files untouched.
+- **Built:** `cad/v4-carriage-2.scad` + plate16 (7910b0a); `cad/v4-gear-base-2.scad`, `docs/v4-gear-base-2.md`, plates 17-19 (a3e6960).
+- **Verified how:** builders' CAD clash checks with failing controls and X1C slices, no warnings; manager looked at the
+  pictures and re-checked all 6 meshes watertight. Wobble and force figures are reasoned, nothing printed.
+- **Open:** which base is on the machine; spare motor, belt width, screws; real fit of everything.

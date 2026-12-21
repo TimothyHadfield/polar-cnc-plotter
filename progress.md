@@ -1,8 +1,8 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-12-20 (checkpoint after V4 design review, V4 cage rework, V4 carriage + 3D viewer;
-nothing waiting to be built, V4 decisions are Tim's). For Claude only; Tim doesn't read
+_Last updated 2026-12-21 (locking pen head + gear base 2 designed and merged, see the 12-21 section; nothing
+waiting to be built, what to print is Tim's call). For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -53,8 +53,15 @@ double-gear plan and base plate system again ... Make the recommended changes to
   On: jog slider fully up, push head straight on, hold, jog down 8+ mm. Off: fully up, pull forward.
   Not verified: real fit, spring arm strength (2 x 2 mm, 26 long), stage motor vs ~0.5-1.4 N extra rub, slider really
   reaching its calculated top; with the pen sticking out > ~20 mm (normal 12) the top catch passes an opening.
-- **Gear base rethink RUNNING:** builder, branch `design-gearbase`, worktree `Temp/claude/wt/polar-cnc-plotter-gearbase`,
-  decision doc `docs/v4-gear-base-2.md`. Merge after a look at its renders; then update the viewer for both.
+- **Gear base 2 DONE, merged, NOT printed:** decision + numbers `docs/v4-gear-base-2.md`, CAD `cad/v4-gear-base-2.scad`
+  (new file), pictures `build/v4/gear_base_2_*.png` (`before_after` first). His hex collar with 60T belt teeth sits on an
+  UNPLUGGED middle NEMA 17 (its ball bearings hold the platter); a second NEMA 17 drives it by belt. Two of his cages
+  printed on the base, springs in the rails instead of the gib (his printed stands stay). plate17 base + hex 4 h 10
+  183 g, plate18 wheel 3 h 58 173 g, plate19 = single-gear base instead of 17 + 18, 3 h 23 157 g.
+  Supersedes the V4 pads base in `v4-platter.scad`. Open: spare third motor there and spinning freely; the 220 mm loop
+  is 6 mm wide, not 9 (listing said "-9"); 8 M3x8 screws; spring grip; support removal; clearance to the carriage not run.
+- **Advice given to Tim:** first drawing on the single gear (jumpers above), print 17 + 18 only if lines look stepped.
+- The 3D viewer was NOT updated for either part (Tim found an earlier one "poor"); the pictures replace it.
 
 ## Goal right now
 **2026-12-15: full design review done; V4 proposals waiting on Tim's approval.** Tim: "Don't make
