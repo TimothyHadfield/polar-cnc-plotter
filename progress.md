@@ -24,6 +24,14 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
   + Set center before plotting. (b) Drawing width 180-200 goes past r 92 (clamp ring); app has no travel limit.
   (c) Pen up = Pen down is accepted and would drag. (d) A recoverable serial error is treated as unplugged.
 
+## 2026-12-21 · Tim at a printer (2 printers at once)
+Tim: "top priority is everything connected to the carraige (bearing connector, pen holder, etc), anything
+connected to the chain ... base plate or stand designs ... only if you think they're ready." -> plate15
+(b455272, `build/print/plate15_v4_carriage_penhead_belt.3mf`: V4 carriage plate + frame, penhead body +
+sleeve, 6 collets, penhead_fit_cap, carriage_fit_frame, belt bridge/slider/wedge; packed for a 256 bed by
+scratchpad make_plates.py, no slicer run) + existing plate8 (V3 tray + chain; V4 keeps the I1 chain socket).
+V4 bases/stands left out (not approved). Ask what printed / how the pegs + snaps fit.
+
 ## Goal right now
 **2026-12-15: full design review done; V4 proposals waiting on Tim's approval.** Tim: "Don't make
 permanent changes yet ... make sure our old design is kept until I approve something." Review:
