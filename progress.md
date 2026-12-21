@@ -33,6 +33,18 @@ scratchpad make_plates.py, no slicer run: Bambu CLI -17 preset mismatch; respace
 after Bambu flagged plate8's chain_fixed_end vs chain_link_12 brims) + existing plate8 (V3 tray + chain; V4 keeps the I1 chain socket).
 V4 bases/stands left out (not approved). Ask what printed / how the pegs + snaps fit.
 
+**Review later on 12-21 (Tim: "see if there's any improvements you think we should make"; nothing built):**
+- Bambu CLI -17 solved: flatten the BBL presets' `inherits` chain into one json each and set process/filament
+  `compatible_printers` to the machine name. Measured (X1C, 0.20 Standard, PLA Basic): plate15 2 h 50, 84 g;
+  plate8 2 h 20, 85 g; both "Success".
+- **Weak spot: penhead_body's 4 pegs** print sideways in mid-air (2.5 mm, held at one end) and are the only thing
+  holding the head on. Reasoned: spring 0.49 N/mm; at 1.5 mm press, upward push + drag tip the head with
+  19-32 Nmm = ~1.3-2.1 N pull per lower peg (up to ~4 N at 3 mm). Proposed: T-shaped tongues that enter the
+  frame's slots at the top of the travel and are captive below it (reprint frame + head only).
+- **Proposed: get the first real drawing on the single gear he likes** (collar + cage), MS1+MS2 jumpers = 1/16
+  ($101 8.889) or MS1 = 1/32 (17.778, 0.09 mm steps at r 90), then Fine test; gear drive only if that fails.
+  Reverses the 12-15 "gear recommended". Unknown: which base is on the machine now.
+
 ## Goal right now
 **2026-12-15: full design review done; V4 proposals waiting on Tim's approval.** Tim: "Don't make
 permanent changes yet ... make sure our old design is kept until I approve something." Review:
