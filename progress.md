@@ -29,7 +29,8 @@ Tim: "top priority is everything connected to the carraige (bearing connector, p
 connected to the chain ... base plate or stand designs ... only if you think they're ready." -> plate15
 (b455272, `build/print/plate15_v4_carriage_penhead_belt.3mf`: V4 carriage plate + frame, penhead body +
 sleeve, 6 collets, penhead_fit_cap, carriage_fit_frame, belt bridge/slider/wedge; packed for a 256 bed by
-scratchpad make_plates.py, no slicer run) + existing plate8 (V3 tray + chain; V4 keeps the I1 chain socket).
+scratchpad make_plates.py, no slicer run: Bambu CLI -17 preset mismatch; respaced to 10 mm gaps 495c648
+after Bambu flagged plate8's chain_fixed_end vs chain_link_12 brims) + existing plate8 (V3 tray + chain; V4 keeps the I1 chain socket).
 V4 bases/stands left out (not approved). Ask what printed / how the pegs + snaps fit.
 
 ## Goal right now

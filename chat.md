@@ -358,3 +358,16 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
 - **Verified how:** all chk_* as designed (builder); viewer headless chrome at iPhone 15 + 1440 px, no exceptions,
   no overflow, screenshots looked at. Tests 12-20 (see progress Map).
 - **Open:** peg grip untested (print `penhead_fit_cap`); V4 decisions in review §10 are still Tim's.
+
+## 2026-12-21 · print plates at a printer (from the root manager chat)
+- **Asked:** "top priority is everything connected to the carraige (bearing connector, pen holder, etc), anything
+  connected to the chain ... 2 plates using 2 3D printers ... base plate or stand designs ... only if you think
+  they're ready." Then a Bambu "Conflicts of gcode paths ... chain_fixed_end <-> chain_link_12" warning; "can you
+  automatically send them to print on bambu?" (no: no cloud API/LAN access from here).
+- **Decided:** V4 carriage set + belt bridge on one plate, V3 tray + chain (I1 socket unchanged) on the other; V4
+  bases/stands left out (not approved).
+- **Built:** plate15 (b455272) packed by scratchpad `make_plates.py` (shelf pack, plain 3MF like the old plates);
+  495c648 respaced plate8 + plate15 to 10 mm gaps (brims touched at 4.2 mm).
+- **Verified how:** footprint/overlap check in the packer; Bambu CLI slice refused the presets (-17, "printer not
+  compatible with the process preset"), so no time/weight/support check: ~2.5 h is an estimate from plate9+10.
+- **Open:** what printed and how the pegs, snaps and chain fit.
