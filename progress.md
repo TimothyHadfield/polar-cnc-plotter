@@ -45,6 +45,17 @@ V4 bases/stands left out (not approved). Ask what printed / how the pegs + snaps
   ($101 8.889) or MS1 = 1/32 (17.778, 0.09 mm steps at r 90), then Fine test; gear drive only if that fails.
   Reverses the 12-15 "gear recommended". Unknown: which base is on the machine now.
 
+**Go 12-21 (Tim: "yeah go ahead and make the recommended changes to the design. also take a look at the
+double-gear plan and base plate system again ... Make the recommended changes to that aswell"):**
+- **Locking pen head DONE, merged 7910b0a, NOT printed:** `cad/v4-carriage-2.scad` (header = full reasoning; includes
+  the old file, which is unchanged), `carriage_frame_t` + `penhead_body_t` STLs, `build/print/plate16_v4_lock_frame_penhead.3mf`
+  (1 h 24, 35.8 g, builder's slice), pictures `build/v4/img/tlock_*.png`. Replaces only plate15's frame + pen head body.
+  On: jog slider fully up, push head straight on, hold, jog down 8+ mm. Off: fully up, pull forward.
+  Not verified: real fit, spring arm strength (2 x 2 mm, 26 long), stage motor vs ~0.5-1.4 N extra rub, slider really
+  reaching its calculated top; with the pen sticking out > ~20 mm (normal 12) the top catch passes an opening.
+- **Gear base rethink RUNNING:** builder, branch `design-gearbase`, worktree `Temp/claude/wt/polar-cnc-plotter-gearbase`,
+  decision doc `docs/v4-gear-base-2.md`. Merge after a look at its renders; then update the viewer for both.
+
 ## Goal right now
 **2026-12-15: full design review done; V4 proposals waiting on Tim's approval.** Tim: "Don't make
 permanent changes yet ... make sure our old design is kept until I approve something." Review:
