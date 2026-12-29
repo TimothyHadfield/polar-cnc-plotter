@@ -1,8 +1,7 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-12-21 (locking pen head + gear base 2 designed and merged, see the 12-21 section; nothing
-waiting to be built, what to print is Tim's call). For Claude only; Tim doesn't read
+_Last updated 2026-12-29 (Tim printing plate20 + plate17, see the 12-29 section; nothing waiting to be built). For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -23,6 +22,16 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
   `$100`/`$101` change, so the next one-axis move could turn the other axis: after Calibrate, Disconnect + Connect
   + Set center before plotting. (b) Drawing width 180-200 goes past r 92 (clamp ring); app has no travel limit.
   (c) Pen up = Pen down is accepted and would drag. (d) A recoverable serial error is treated as unplugged.
+
+## 2026-12-29 · Tim printing 2 plates now
+- Tim has plate8 printed (tray "bar" + chain; count not confirmed), NOT plate15. "I'm able to print 2 full plates right now so give
+  me the print plates. I know we redesigned the base and stands again so maybe that should be in one of them".
+- **Given:** (1) `build/print/plate20_carriage_complete.3mf` = plate15 with plate16's locking frame + pen head swapped in, no fit
+  coupons; X1C slice by Bambu CLI: 2 h 54, 80 g, no supports, no warnings. (2) `plate17_gear_base_2.3mf` (4 h 10, 183 g, supports ON).
+- **Base 2 works as a single gear first:** middle motor plugged in, no belt, no second motor, his CURRENT wheel on the new hex (checked in
+  CAD 12-29: `platter_wheel` vs `gb_collar`/`gb_base`/motor/screw heads all empty; control 0.35 lower collides). plate18 wheel only when
+  going to the belt drive. His printed stands 3 stay (springs in the base's rails); no stand print.
+- Next: ask what printed and how the plate snaps on the SC8UU blocks, frame, head lock and stands fit. Not verified: any real fit.
 
 ## 2026-12-21 · Tim at a printer (2 printers at once)
 Tim: "top priority is everything connected to the carraige (bearing connector, pen holder, etc), anything
