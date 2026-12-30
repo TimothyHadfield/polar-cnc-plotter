@@ -381,3 +381,10 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
 - **Verified how:** builders' CAD clash checks with failing controls and X1C slices, no warnings; manager looked at the
   pictures and re-checked all 6 meshes watertight. Wobble and force figures are reasoned, nothing printed.
 - **Open:** which base is on the machine; spare motor, belt width, screws; real fit of everything.
+
+## 2026-12-29 · two plates to print now (from the root manager chat)
+- **Asked:** what's left to print; "I'm able to print 2 full plates right now so give me the print plates"; "give me download
+  links, not file links"; "is our redesigned plate able to do both the single gear and double gear system?" (yes).
+- **Built:** `build/print/plate20_carriage_complete.3mf` (d7ff942); given with plate17 as GitHub raw links.
+- **Verified how:** Bambu CLI X1C slices (2 h 54 / 80 g; 4 h 10 / 183 g); CAD clash check of his current wheel on base 2.
+- **Open:** real fit: plate on the SC8UU blocks, frame, head lock, stands; which base is on the machine.
