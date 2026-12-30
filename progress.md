@@ -23,6 +23,11 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
   + Set center before plotting. (b) Drawing width 180-200 goes past r 92 (clamp ring); app has no travel limit.
   (c) Pen up = Pen down is accepted and would drag. (d) A recoverable serial error is treated as unplugged.
 
+## 2026-12-30 · Text tool: letters a font lacks (software only)
+- `js/text.js`: a letter the font lacks is drawn as its plain letter (ë as e, ß as ss, æ as ae); anything else is skipped
+  and named under the text box ("Can’t be drawn: …", `#textErr` in index.html and sim.html). `missing(text, font)` lists
+  them. Tests in `tests/text-patterns.test.mjs` (slow: over a minute when the laptop is busy).
+
 ## 2026-12-29 · Tim printing 2 plates now
 - Tim has plate8 printed (tray "bar" + chain; count not confirmed), NOT plate15. "I'm able to print 2 full plates right now so give
   me the print plates. I know we redesigned the base and stands again so maybe that should be in one of them".

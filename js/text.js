@@ -9,17 +9,28 @@ const STEP = 60;                  // on the circle, straight glyph lines are spl
 
 // Phone keyboards type curly quotes and dashes; the fonts only have the plain ones.
 const SUBST = { '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...', ' ': ' ', '\t': ' ' };
-const clean = s => [...s].map(c => SUBST[c] ?? c).join('');
+// Letters that don't come apart into a plain letter + accent mark, as ë does.
+const PLAIN = { 'ß': 'ss', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE', 'ø': 'o', 'Ø': 'O', 'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D', 'ı': 'i' };
+const glyphsOf = font => (FONTS[font] || FONTS.sans).glyphs;
+// What gets drawn: plain letters for accented ones (ë -> e), then only what the font has.
+const plain = s => [...s].map(c => SUBST[c] ?? c).join('').normalize('NFD').replace(/[\p{M}\p{Cf}]/gu, '').replace(/[^\x00-\x7f]/g, c => PLAIN[c] ?? c);
+const clean = (s, glyphs) => [...plain(s)].filter(c => glyphs[c]).join('');
+
+// The typed characters the font can't draw, each once (an emoji of several parts counts as one).
+export function missing(text, font = 'sans') {
+  const glyphs = glyphsOf(font), s = String(text ?? '').replace(/[\r\n]/g, '');
+  const chars = globalThis.Intl?.Segmenter ? [...new Intl.Segmenter().segment(s)].map(g => g.segment) : [...s];
+  return [...new Set(chars.filter(c => [...plain(c)].some(p => !glyphs[p])))];
+}
 
 // One line of text -> { strokes: [[x, y]…] in font units (y up, baseline 0, starts at x 0), width }.
-// Characters the font doesn't have are skipped.
+// Characters the font can't draw are skipped; missing() lists them for the screen.
 export function layoutLine(line, font = 'sans') {
-  const glyphs = (FONTS[font] || FONTS.sans).glyphs;
+  const glyphs = glyphsOf(font);
   const strokes = [];
   let x = 0;
-  for (const c of clean(line)) {
+  for (const c of clean(line, glyphs)) {
     const g = glyphs[c];
-    if (!g) continue;
     for (let i = 1; i < g.length; i++) {
       const s = g[i], pts = [];
       for (let k = 0; k < s.length; k += 2) pts.push([x + s[k], s[k + 1]]);
@@ -83,7 +94,12 @@ export function initText(api) {
   const update = (delay = 100) => {
     clearTimeout(t);
     // no letters -> no drawing (null keeps the "nothing to draw" error away)
-    t = setTimeout(() => { const s = textStrokes(box.value, state); api.setDrawing(s.length ? s : null, 'Text'); }, delay);
+    t = setTimeout(() => {
+      const s = textStrokes(box.value, state), no = missing(box.value, state.font);
+      $('textErr').hidden = !no.length;
+      $('textErr').textContent = no.length ? `Can’t be drawn: ${no.join(' ')}` : '';
+      api.setDrawing(s.length ? s : null, 'Text');
+    }, delay);
   };
   for (const [seg, key] of [['textFont', 'font'], ['textLayout', 'layout']]) {
     $(seg).addEventListener('click', e => {

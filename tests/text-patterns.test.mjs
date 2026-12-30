@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepare, toGcode, simulate, maxDeviation, DEFAULTS } from '../js/polar.js';
 import { FONTS } from '../js/fonts.js';
+import * as text from '../js/text.js';
 import { textStrokes, layoutLine, ringRadii, CAP, LINE } from '../js/text.js';
 import { PATTERNS, patternStrokes, defaults, roseRange, spiroRatio, TOL } from '../js/patterns.js';
 
@@ -91,11 +92,23 @@ test('text circle layout: every glyph sits on its ring (baseline at the ring rad
 });
 
 test('text: unknown characters are skipped, smart quotes become plain, empty text draws nothing', () => {
-  assert.deepEqual(textStrokes('A☃é中', {}), textStrokes('A', {}));
+  assert.deepEqual(textStrokes('A☃中', {}), textStrokes('A', {}));
   assert.equal(textStrokes('it’s', {}).length, textStrokes("it's", {}).length);
   assert.deepEqual(textStrokes('', {}), []);
   assert.deepEqual(textStrokes('   \n ', {}), []);
   assert.doesNotThrow(() => textStrokes('x', { font: 'nope' }));
+});
+
+test('text: accented letters are drawn as the plain letter, in every font and layout', () => {
+  for (const font of ['sans', 'script', 'serif']) for (const layout of ['lines', 'circle']) {
+    const same = (a, b) => assert.deepEqual(textStrokes(a, { font, layout }), textStrokes(b, { font, layout }), `${a} ${font} ${layout}`);
+    same('Zoë', 'Zoe'); same('Zoe\u0308', 'Zoe'); same('José Ñandú', 'Jose Nandu'); same('Straße Øl Łódź', 'Strasse Ol Lodz');
+  }
+});
+
+test('text: what can’t be drawn is listed once each, and nothing else is', () => {
+  assert.deepEqual(text.missing('Zoë “it’s” – ok…\nA\tB'), []);
+  assert.deepEqual(text.missing('日本日 a😀👨‍👩‍👧 €5', 'script'), ['日', '本', '😀', '👨‍👩‍👧', '€']);
 });
 
 // ---------- patterns ----------
