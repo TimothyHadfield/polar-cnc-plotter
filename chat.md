@@ -388,3 +388,14 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
 - **Built:** `build/print/plate20_carriage_complete.3mf` (d7ff942); given with plate17 as GitHub raw links.
 - **Verified how:** Bambu CLI X1C slices (2 h 54 / 80 g; 4 h 10 / 183 g); CAD clash check of his current wheel on base 2.
 - **Open:** real fit: plate on the SC8UU blocks, frame, head lock, stands; which base is on the machine.
+
+## 2026-12-31 · code review fixes: power, cable or page lost during a plot (builder, from the root manager chat)
+- **Asked:** "I want to change and improve things specifically, a code review would be good, but also something where it
+  would actually be improved in some way aswell". Brief: fix the 4 findings, never guess the position, "Check the angle before Resume".
+- **Decided:** a message at Connect alone gives Tim nothing to check, so the first Resume press after a loss stops pen up over the
+  last drawn line and asks; the second goes on; arrows pressed in between correct the angle. When in doubt the pen counts as down.
+- **Built:** `js/resume.js` (lost records), `js/grbl.js` (`letGo`), `js/machine.js`, `FakeGrbl.holdMs`, one longer Resume "?" help text.
+- **Found on the way:** Stop, then jog, Disconnect, Connect, Resume turned the rest or drew in the air (fixed); a page in the
+  background saved no resume point (fixed).
+- **Verified how:** `tests/loss.test.mjs`, seen failing on the old code first; see progress.md. Nothing on the real machine.
+- **Open:** Tim's checks on the machine; a screen wake lock while plotting (not built).

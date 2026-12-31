@@ -69,6 +69,8 @@ export class Grbl {
     this.job = null;
     this.waiters = [];      // { test(line), resolve }
     this.expectReset = false;
+    this.paused = null;     // when Pause was pressed, until the plotter has really gone on again
+    this.resuming = null;   // Resume pressed, waiting for the motors to stand still first
     transport.onLine = line => this.line(line);
   }
 
@@ -178,6 +180,7 @@ export class Grbl {
       this.queue.shift();
       this.pending.push(c);
       this.inFlight += n;
+      if (c.job) c.job.sent = c.index + 1;
       this.t.write(c.text + '\n');
     }
   }
@@ -187,7 +190,7 @@ export class Grbl {
   stream(lines, onProgress = () => {}) {
     if (this.job) return Promise.reject(new Error('Already plotting.'));
     return new Promise((resolve, reject) => {
-      const job = this.job = { lines, total: lines.length, done: 0, sure: 0, held: false, resolve, reject, errors: [] };
+      const job = this.job = { lines, total: lines.length, done: 0, sure: 0, sent: 0, held: false, resolve, reject, errors: [] };
       lines.forEach((text, i) => this.queue.push({
         text, job, index: i,
         resolve: () => { job.done++; onProgress(job.done / job.total); if (job.done === job.total) this.finish(job); },
@@ -219,7 +222,7 @@ export class Grbl {
   // GRBL empties its planner before an M0, then holds; the M0 is the last or next line acknowledged.
   programPause() {
     const j = this.job;
-    if (!j || j.held || !/^Hold/.test(this.status?.state || '')) return -1;
+    if (!j || j.held || this.resuming || !/^Hold/.test(this.status?.state || '')) return -1;
     for (const i of [j.done - 1, j.done]) if (i >= 0 && isPause(j.lines[i] || '')) return i;
     return -1;
   }
@@ -227,8 +230,9 @@ export class Grbl {
   endJob(err) {
     const job = this.job;
     if (!job) return;
-    this.lastJob = { total: job.total, drawn: err ? this.drawnLines() : job.total };
+    this.lastJob = { lines: job.lines, total: job.total, drawn: err ? this.drawnLines() : job.total, sent: job.sent };
     this.job = null;
+    this.paused = this.resuming = null;
     this.queue = this.queue.filter(c => c.job !== job);
     if (err) job.reject(err); else job.resolve({ errors: job.errors });
   }
@@ -249,13 +253,41 @@ export class Grbl {
     if (c.job.done === c.job.total) this.finish(c.job);
   }
 
-  pause() { if (this.job) this.job.held = true; this.realtime('!'); }
-  resume() { if (this.job) this.job.held = false; this.realtime('~'); this.pump(); }
+  // GRBL slows down first (Hold:1) and ignores a cycle start until it stands still (Hold:0). So after
+  // a Pause, Resume waits for Hold:0 and then sends exactly one `~`: a second one could release a pen
+  // change (M0) that follows. An M0's own hold has no Pause before it and is released at once.
+  pause() {
+    this.resuming = null;
+    this.paused = Date.now();
+    if (this.job) this.job.held = true;
+    this.realtime('!');
+  }
+  resume() {
+    if (this.job) this.job.held = false;
+    if (this.job && this.paused) this.letGo(this.resuming = {});
+    else this.realtime('~');
+    this.pump();
+  }
+  async letGo(me) {
+    while (this.resuming === me) {
+      const s = await this.nextStatus(500).catch(() => null);
+      if (this.resuming !== me) return;
+      // (a report just after the Pause can still say Run: the hold had not begun)
+      if (s && (/^(Hold:0|Idle)/.test(s.state) || (/^Run/.test(s.state) && Date.now() - this.paused > 1000))) {
+        this.realtime('~');
+        await new Promise(r => setTimeout(r, 50));      // the next report is from after the start
+        if (this.resuming === me) this.paused = this.resuming = null;
+        return;
+      }
+      await new Promise(r => setTimeout(r, 30));
+    }
+  }
 
   // Stop now: hold (so the position is kept), reset to empty GRBL's buffers, unlock if needed.
   async stop() {
     const center = this.center, penZero = this.penZero ?? (this.wco[2] || null);   // (a G92 Z typed in the console counts too)
     if (this.job) this.job.held = true;
+    this.resuming = null;         // a Resume still waiting must not start it again
     this.realtime('!');
     for (const until = Date.now() + 3000; Date.now() < until;) {
       const s = await this.nextStatus(500).catch(() => null);

@@ -8,7 +8,7 @@ import { setDirection, uprightPen, saveSetting } from './calibrate.js';
 import { loadDefaults, saveDefaults, capture, plotterOff, describe } from './defaults.js';
 import { home } from './home.js';
 import { plannedTimes, estimate, minutesText } from './progress.js';
-import { jobKey, loadResume, saveResume, makeRecord, rebase, rescale, restoreRefs, share } from './resume.js';
+import { jobKey, loadResume, saveResume, makeRecord, rebase, rescale, restoreRefs, restorePen, follow, turned, lowest, checkPoint, share } from './resume.js';
 
 const $ = id => document.getElementById(id);
 
@@ -43,11 +43,16 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   // (js/resume.js), kept in this browser so it outlasts a reload or a power cut.
   let active = null, resume = loadResume(), handledPause = -1, lastDone = null, lastPen = '';
   let rebaseNext = false;  // the plotter restarted: the next position read is where its counts begin again
+  let tracking = false;    // the plotter's counts are the record's: while no plot runs, it follows every move
+  let placing = false;     // the pen's zero is being put back after a restart
+  // Resume after a loss waits over the last line for the angle to be checked: { key, from, deg }, deg =
+  // how far the arrows turned the platter since. The next Resume goes on from there.
+  let checked = null;
   let keyOf = { gcode: null, key: '' };   // jobKey() of the drawing on screen, worked out once
   const keyFor = g => { if (keyOf.gcode !== g) keyOf = { gcode: g, key: jobKey(g) }; return keyOf.key; };
   const resumable = () => { const j = getJob(); return resume && j && resume.key === keyFor(j.gcode) ? resume : null; };
   // time the plot has run, pen changes and Pause left out
-  let t0 = 0, pausedAt = 0, pausedMs = 0, saved = 0;
+  let t0 = 0, pausedAt = 0, pausedMs = 0, asked = 0;
   const setPaused = v => {
     if (v && !pausedAt) pausedAt = Date.now();
     if (!v && pausedAt) { pausedMs += Date.now() - pausedAt; pausedAt = 0; }
@@ -88,7 +93,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     panel.classList.toggle('connected', on);
     $('run').hidden = !running;
     $('plotRow').hidden = running;
-    const busy = running || starting || stopping || !on || !!homing;
+    const busy = running || starting || stopping || placing || connecting || !on || !!homing;
     $('connect').disabled = connecting;
     const bad = on ? badAxes(vals) : [];
     document.querySelectorAll('[data-jog],[data-pen],#setCenter').forEach(b => { b.disabled = busy || bad.includes(b.dataset.jog?.[0]); });
@@ -132,16 +137,18 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
       }
     }
     // after a restart the counts begin again here: an unfinished plot's record follows them
-    if (rebaseNext && s.mpos) { rebaseNext = false; if (resume) { resume = rebase(resume, s.mpos); saveResume(resume); } }
+    if (rebaseNext && s.mpos && !connecting) {
+      rebaseNext = false;
+      tracking = true;
+      if (resume) { keep(rebase(resume, s.mpos)); placePen(grbl); }
+    }
+    if (tracking && s.mpos && resume && !(running && active)
+      && s.mpos.some((v, i) => Math.abs(v - resume.mpos[i]) > 1e-6)) keep(follow(resume, s.mpos, grbl?.penZero));
     if (running && active) {
       showProgress();
-      // where to pick up if this plot is cut short, saved about once a second
+      // where to pick up if this plot is cut short, saved with every report
       const d = doneLine();
-      if (d > 0 && s.mpos && Date.now() - saved > 1000) {
-        saved = Date.now();
-        resume = makeRecord(active.key, resumePoint(active.lines, d), active.lines.length, s, vals);
-        saveResume(resume);
-      }
+      if (d > 0 && s.mpos && grbl.job && !active.kept) keep(makeRecord(active.key, resumePoint(active.lines, d), active.lines.length, s, vals, lowestPen()));
     }
     const p = grbl?.center ? s.wpos : null;
     const moved = String(p) !== lastPen;
@@ -169,14 +176,28 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     if (!running || !active) return null;
     return grbl?.job ? toDrawing(grbl.drawnLines()) : active.from;
   }
+  const keep = rec => { resume = rec; saveResume(rec); };
+  // The lowest the pen may go with the lines the plotter already has.
+  const lowestPen = () => { const j = grbl?.job || grbl?.lastJob; return j ? lowest(j.lines, grbl.job ? grbl.drawnLines() : j.drawn, j.sent) : Infinity; };
   // A plot ended early: remember where to pick up (a few lines of overlap; redrawing them is harmless).
+  // Once per plot: after a restart the last report is about other counts.
   function remember(drawnInRun) {
-    if (!active) return;
+    if (!active || active.kept) return;
+    active.kept = true;
     const drawn = toDrawing(drawnInRun), s = grbl?.status;
-    if (drawn > 0 && s?.mpos) resume = makeRecord(active.key, resumePoint(active.lines, drawn), active.lines.length, s, vals);
+    if (drawn > 0 && s?.mpos) resume = makeRecord(active.key, resumePoint(active.lines, drawn), active.lines.length, s, vals, lowestPen());
     else if (drawn > 0 && resume?.key === active.key) resume = { ...resume, from: resumePoint(active.lines, drawn) };
     else if (!(drawn > 0) && active.from === 0 && resume?.key === active.key) resume = null;
     saveResume(resume);
+  }
+  // After a restart GRBL calls the pen's present height 0. Put the real zero back from the record before
+  // anything moves, or "pen up" would leave the pen on the paper. Nothing moves here.
+  async function placePen(g) {
+    placing = true;
+    refresh();
+    try { await restorePen(g, resume); }
+    catch (e) { if (grbl === g) say(e.message, true); }
+    finally { placing = false; refresh(); }
   }
   // Progress bar and time left: by the G-code's planned time, at the pace the plot has really had.
   function showProgress() {
@@ -201,7 +222,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     try {
       say('Connecting…');
       if (sim) link = sim.connect();
-      else if (demo) link = new FakeGrbl({ lineMs: 16, moveTicks: 1, switchX: -74 });   // a homing switch 74 mm right of where the pen starts
+      else if (demo) link = new FakeGrbl({ lineMs: 16, moveTicks: 1, switchX: -74, holdMs: 150 });   // a homing switch 74 mm right of where the pen starts
       else {
         picked = await pickPort(navigator.serial, !askPort);
         let mine = null;
@@ -213,8 +234,14 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
         onStatus: showStatus,
         onLog: log,
         onEvent: (e, msg) => {
-          if (e === 'reset' && !grbl?.expectReset) rebaseNext = true;
+          // (at once: the next line from the plotter may already be a report in its new counts)
+          if (e === 'reset' && !grbl?.expectReset) { if (running && grbl?.lastJob) remember(grbl.lastJob.drawn); rebaseNext = true; tracking = false; checked = null; }
           if (e === 'reset' && !running && !grbl?.expectReset) { say('The plotter restarted. Set center again.'); refresh(); }
+          if (e === 'alarm') {     // it may have lost steps
+            if (running && grbl?.lastJob) remember(grbl.lastJob.drawn);
+            if (resume) keep({ ...resume, lost: true });
+            checked = null;
+          }
           if (e === 'alarm') say(`Alarm: ${msg.replace(/^alarm \d+: /, '')}. Unlock with $X in the Settings console.`, true);
           if (e === 'jobStop') stopPlot(msg);
           if (e === 'jobError') { setPaused(true); say(msg, true); refresh(); }
@@ -225,8 +252,11 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
       gone();
       askPort = false;
       rebaseNext = false;
-      if (resume && grbl.status?.mpos) { resume = rebase(resume, grbl.status.mpos); saveResume(resume); }   // connecting restarted it
+      if (resume && grbl.status?.mpos) keep(rebase(resume, grbl.status.mpos));   // connecting restarted it
+      tracking = true;
       await check();
+      gone();
+      if (resume) await placePen(g);
       gone();
       poll = setInterval(() => grbl?.realtime('?'), 250);
       if (sim?.atCenter?.()) {   // the simulator starts with the pen over the centre: no need to set it by hand
@@ -246,6 +276,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   // Read the plotter's settings again (on connect, and after Calibrate or the console changed one).
   async function check() {
     const g = grbl, was = warn();
+    checked = null;          // Calibrate or a new setting may have moved the platter
     let v = null;
     try { v = await g.readSettings(); } catch {}
     if (grbl !== g) return;
@@ -277,7 +308,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   async function drop() {
     clearInterval(poll);
     if (running && grbl?.job) remember(grbl.drawnLines());   // unplugged mid-plot
-    active = null;
+    active = null; tracking = false; rebaseNext = false; checked = null;
     const l = link, g = grbl;
     grbl = null; link = null; port = null; vals = null; running = false; paused = false;
     if (homing) homing.stopped = true;
@@ -302,7 +333,13 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     let feed;
     try { feed = jogFeed(axis, axis === 'Z' ? 200 : 1000, vals?.[100 + 'XYZ'.indexOf(axis)]); }
     catch (e) { say(e.message, true); return; }
-    run(grbl.send(`$J=G91 G21 ${axis}${(dir * step).toFixed(3)} F${feed}`));
+    const mm = dir * step, g = grbl;
+    run((async () => {
+      // after a power or cable loss the pen may still stand on the drawing: up first
+      if (resume?.lost && axis !== 'Z' && g.status?.wpos[2] < s.penUp - 0.001) { await g.send(`G90 G0 Z${s.penUp}`); await g.settle(); }
+      await g.send(`$J=G91 G21 ${axis}${mm.toFixed(3)} F${feed}`);
+      if (checked && axis === 'Y') checked.deg += mm;
+    })());
   }));
   document.querySelectorAll('[data-pen]').forEach(b => b.addEventListener('click', () => {
     const s = getSettings();
@@ -395,13 +432,17 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     const key = keyFor(job.gcode);
     const me = active = { gcode: job.gcode, lines: all, from, head: from ? RESUME_HEADER : 0, pens: penChanges(job.gcode), key, cum: plannedTimes(all, vals) };
     running = true; handledPause = -1; lastDone = null;
-    t0 = Date.now(); pausedAt = 0; pausedMs = 0; saved = 0; setPaused(false);
+    t0 = Date.now(); pausedAt = 0; pausedMs = 0; asked = 0; checked = null; setPaused(false);
     say('');
     refresh();
     grbl.lastJob = null;
     showProgress();
     try {
-      const res = await g.stream(lines, () => showProgress());
+      const res = await g.stream(lines, () => {
+        showProgress();
+        // in a background tab the timer that asks for reports nearly stops; the plotter's answers do not
+        if (Date.now() - asked > 250) { asked = Date.now(); g.realtime('?'); }
+      });
       if (active !== me) return;
       if (resume?.key === key) { resume = null; saveResume(null); }
       say(res.errors.length ? `Done, ${res.errors.length} line(s) skipped.` : `Done in ${minutesText((Date.now() - t0) / 60000)}.`);
@@ -418,20 +459,36 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
   $('plot').addEventListener('click', () => plot(0));
   // Resume: find the carriage again (Home, or the center set by hand), put the platter's zero and
   // the pen's zero back from the record (js/resume.js), then the rest from the interrupted stroke.
+  // After a loss the platter may stand at another angle and nothing can measure it: the first press
+  // ends pen up over the last line drawn and asks; the next one goes on.
   $('resumePlot').addEventListener('click', async () => {
     const rec = resumable();
     if (!rec || !grbl || resuming || running || starting || stopping) return;
     const s = getSettings(), g = grbl;
+    const ok = rec.lost && g.center && checked?.key === rec.key && checked.from === rec.from ? checked : null;
     resuming = starting = true;
     refresh();
     try {
-      if (s.homing && Number.isFinite(s.homeX)) { if (!await doHome()) return; }
+      if (rec.lost && g.penZero === null) await restorePen(g, rec);     // before Home lifts the pen
+      if (ok) { /* found and checked already */ }
+      else if (s.homing && Number.isFinite(s.homeX)) { if (!await doHome()) return; }
       else if (!grbl.center) { say('Put the pen over the center and press Set center, then Resume.'); return; }
       await g.settle();
       const now = resumable();          // another drawing may have been opened while it was homing
       if (grbl !== g) return;
       if (!now || now.from !== rec.from) { say('The drawing changed. Press Resume again.', true); return; }
-      await restoreRefs(g, now);
+      if (ok?.deg) { keep(turned(now, ok.deg)); ok.deg = 0; }     // the arrows put the angle right
+      await restoreRefs(g, resume);
+      if (now.lost && !ok) {
+        const at = checkPoint(gcodeLines(getJob().gcode), now.from);
+        await g.send(`G90 G0 Z${s.penUp}`);
+        if (at) await g.send(`G90 G0 X${at.x} Y${at.y}`);
+        await g.settle();
+        if (grbl !== g || !g.center) return;
+        checked = { key: now.key, from: now.from, deg: 0 };
+        say(resume.pen ? 'Check the angle and pen height before Resume.' : 'Check the angle before Resume.');
+        return;
+      }
       starting = false;
       plot(now.from);
     } catch (e) { say(e.message, true); }
@@ -450,6 +507,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     $('stop').disabled = $('pause').disabled = true;
     try {
       const kept = await g.stop();
+      if (!kept && resume) keep({ ...resume, lost: true });
       await g.send(`G90 G0 Z${getSettings().penUp}`);
       say(why || (kept ? 'Stopped. Pen lifted.' : 'Stopped. Position was lost: set center again.'), !!why);
     } catch (e) { if (grbl === g) say(e.message, true); }
@@ -466,6 +524,8 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     const text = $('cmd').value.trim();
     if (!text) return;
     if (!grbl) { log('Not connected.'); return; }
+    // queued behind a plot it would run when the plot ends, minutes or hours later
+    if (running || starting || stopping) { log('Busy: plotting.'); return; }
     log('> ' + text);
     $('cmd').value = '';
     // a setting typed here ($101=…, $RST=…) may be the wrong one: look at them again
@@ -488,6 +548,16 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     if (grbl === g) { drop(); say(''); }
   });
   window.addEventListener('beforeunload', e => { if (running) { e.preventDefault(); e.returnValue = ''; } });
+  // The page really goes: hold the plotter, or it draws on with what it already has (up to 20 moves) and
+  // the record no longer says where it stands. (A crash can't do this; Resume then asks for the angle.)
+  window.addEventListener('pagehide', () => {
+    if (!grbl) return;
+    if (running) {
+      grbl.pause();
+      setPaused(true);
+      if (grbl.job) { remember(grbl.drawnLines()); active.kept = false; }
+    } else grbl.realtime('\x85');
+  });
   if (!demo) navigator.serial.addEventListener('disconnect', e => { if (e.target === port) lost(); });   // another board's plug is not ours
 
   refresh();

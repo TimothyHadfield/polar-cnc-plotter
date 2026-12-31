@@ -6,9 +6,13 @@
 // switch is pressed whenever the carriage is at or beyond it on the X- side, and status reports
 // then carry `Pn:X` like GRBL 1.1. So that a jog can be caught at the switch, X jogs then take real
 // time (distance / F, `jogSpeed` times faster) and a jog cancel (0x85) stops them where they are.
+//
+// `holdMs`: how long a feed hold takes to slow the motors down. Like GRBL 1.1 it reads Hold:1 until
+// then, and a cycle start (`~`) that comes before Hold:0 is ignored.
 
 export class FakeGrbl {
-  constructor({ lineMs = 1, moveTicks = 0, rx = 128, failIf = null, bootMs = 30, switchX = null, jogSpeed = 1 } = {}) {
+  constructor({ lineMs = 1, moveTicks = 0, rx = 128, failIf = null, bootMs = 30, switchX = null, jogSpeed = 1, holdMs = 0 } = {}) {
+    this.holdMs = holdMs; this.heldAt = 0;
     this.lineMs = lineMs; this.moveTicks = moveTicks; this.rx = rx; this.failIf = failIf;
     this.switchX = switchX; this.jogSpeed = jogSpeed;
     this.onLine = null;
@@ -38,9 +42,10 @@ export class FakeGrbl {
       if (ch === '?') this.report();
       else if (ch === '!') {
         if (this.timed) this.endJog();   // a feed hold ends a jog
-        else if (this.state === 'Run' || (this.state === 'Idle' && this.buf)) { this.hold = true; this.state = 'Hold:0'; }
+        else if (this.state === 'Run' || (this.state === 'Idle' && this.buf)) { this.hold = true; this.heldAt = Date.now(); this.state = this.holdMs ? 'Hold:1' : 'Hold:0'; }
       }
       else if (ch === '~') {
+        if (this.slowing()) continue;
         if (this.hold) { this.hold = false; this.state = this.buf || this.moving ? 'Run' : 'Idle'; }
         if (this.m0) { this.m0 = false; this.emit('ok'); }   // like GRBL: M0's ok comes after cycle start
       }
@@ -55,12 +60,19 @@ export class FakeGrbl {
     return Promise.resolve();
   }
 
+  // a feed hold still slowing down?
+  slowing() {
+    if (this.state === 'Hold:1' && Date.now() - this.heldAt >= this.holdMs) this.state = 'Hold:0';
+    return this.state === 'Hold:1';
+  }
+
   // where the carriage really is (mm): GRBL counts steps, so a new $100 changes what pos[0] reads
   physX() { return this.pos[0] * +this.settings[100] / this.true0; }
   pins() { return this.switchX !== null && this.physX() <= this.switchX + 1e-9 ? 'X' : ''; }
 
   report() {
     this.stepJog();
+    this.slowing();
     const f = a => a.map(v => v.toFixed(3)).join(',');
     const pn = this.pins();
     this.emit(`<${this.state}|MPos:${f(this.pos)}|FS:0,0${pn ? `|Pn:${pn}` : ''}|WCO:${f(this.wco)}>`);
@@ -83,7 +95,7 @@ export class FakeGrbl {
 
   softReset() {
     this.stepJog();
-    const lost = (this.state === 'Run' && !this.hold) || !!this.timed;
+    const lost = (this.state === 'Run' && !this.hold) || this.slowing() || !!this.timed;
     this.m0 = false;
     this.buf = ''; this.moving = 0; this.hold = false; this.abs = true; this.timed = null;
     this.wco = [0, 0, 0];     // worst case: G92 does not survive a reset

@@ -1,7 +1,7 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-12-29 (Tim printing plate20 + plate17, see the 12-29 section; nothing waiting to be built). For Claude only; Tim doesn't read
+_Last updated 2026-12-31 (app fixes for a plot cut short; Tim printing plate20 + plate17, see the 12-29 section). For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -22,6 +22,23 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
   `$100`/`$101` change, so the next one-axis move could turn the other axis: after Calibrate, Disconnect + Connect
   + Set center before plotting. (b) Drawing width 180-200 goes past r 92 (clamp ring); app has no travel limit.
   (c) Pen up = Pen down is accepted and would drag. (d) A recoverable serial error is treated as unplugged.
+
+## 2026-12-31 · A plot cut short: what the app knows and does (software only, NOT run on the machine)
+From the code review (`manager-data/code-review-2026-12-31/plotter-app.md` at the root). `tests/loss.test.mjs` = the real panel with a
+pretend plotter that keeps its real position across connections; 13 of its 14 tests failed on the old code (the 14th is a guard).
+- **After any restart** (power, cable, page closed, Disconnect + Connect) the record is `lost`. The pen's zero goes back BEFORE anything moves
+  (`restorePen`; `penZero` = the lowest height the pen may have: too high draws nothing, too low drags). First Resume press: pen up, Home,
+  then over the last drawn spot ≥ 10 mm out (`checkPoint`), says "Check the angle before Resume." and stops. The ↺ ↻ arrows pressed then move
+  the platter's zero (`checked.deg`). Second press goes on. Without a switch: Set center first. An X/Y jog while `lost` lifts a low pen first.
+- When the last report said pen up but the lines already sent take it down: "Check the angle and pen height before Resume."
+  (Claude's wording, from the manager's sentence.) Calibrate, Pen height puts it right (`follow` takes the new zero over).
+- While no plot runs the record follows every move (`follow`): Stop, jog, Disconnect, Connect used to turn the rest or draw in the air.
+- Record saved with every report (~4 a second). In a background tab the plotter's answers ask for reports, not only the timer.
+- Page closed: `pagehide` sends `!` (pen stays down where it is). A crash can't; the moves GRBL holds run on, so the angle check matters most.
+- Pause then a quick Resume: `Grbl.letGo` waits for `Hold:0`, then one `~`. Console during a plot: "Busy: plotting.", nothing sent.
+- `FakeGrbl` has `holdMs` (slowing down; `?demo` 150). **Can't be seen by the app:** 12 V lost while USB stays on (GRBL keeps counting):
+  Stop, then treat the position as lost: lift the pen by hand, Set center, plot again.
+- Not built, from the same review: a screen wake lock while plotting (laptop sleep stops the plot with the pen down).
 
 ## 2026-12-30 · Text tool: letters a font lacks (software only)
 - `js/text.js`: a letter the font lacks is drawn as its plain letter (ë as e, ß as ss, æ as ae); anything else is skipped
@@ -281,7 +298,8 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   chain snap force and whether it holds itself up, switch click on real parts, wire lengths through
   the chain. Every ASSUMED size in cad/carriage-2.scad, cable-chain.scad, extras.scad.
 - Homing on real GRBL (`Pn:X` timing, overshoot at his $120); the sim's 74 mm switch position.
-- Resume after a real power cut; whether a skipped Speed-test run is obvious by ear; Photo check with
+- Resume after a real power cut (12-31: pen lift before Home, the angle check, turning with the arrows), `pagehide` reaching a
+  real serial port before the browser closes it, Pause + quick Resume at his real slowing time; whether a skipped Speed-test run is obvious by ear; Photo check with
   a real camera photo; Fine test's 0.25 mm combs, Stipple and Lines on the real plotter.
 - Build guide 3D speed on a real iPhone (measured only in headless WebKit; V3 4.05 vs V2 3.65 ms
   with a busy CPU).
@@ -305,7 +323,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   `cad/cable-chain.scad`, `cad/carriage-2.scad`, `cad/extras.scad`, `cad/plotter-parts.scad`;
   plates `build/print/*.3mf`. Bambu CLI slice recipe: chat.md 11-15.
 - Tests: `node --test tests/*.test.mjs` (from PowerShell pass `(Get-ChildItem tests\*.test.mjs | % FullName)`;
-  piping through Select-String with 2>&1 loses the output) · last run 2026-12-23: **217 passed / 0 failed**.
+  piping through Select-String with 2>&1 loses the output) · last run 2026-12-31 (`--test-concurrency=1`): **233 passed / 0 failed**. With 2 files at once on a full CPU, 2 old timing tests failed and passed alone.
 - Calibrate browser check: `node tools/check-calibrate.mjs phone|desktop <outdir> [baseUrl]`
   (Playwright WebKit on `sim.html?v=2`, ~3 min, background; 59 checks as of 11-15).
 - Connect check: `node tools/check-connect.mjs <outdir> [baseUrl]` (5 checks).
