@@ -73,13 +73,14 @@ previews it, and can stream it to the plotter over USB.
   radius), `js/progress.js` (live progress), `js/resume.js` (localStorage `polar-plotter-resume`,
   -sim/-demo for pretend plotters), `js/speed.js` (Calibrate step 6), `js/photocal.js` +
   `js/photoview.js` (Calibrate step 7, Photo check). Calibrate has 7 steps; Quick check is step 8.
+  `js/awake.js` keeps the computer awake while a plot runs (screen wake lock).
   FakeGrbl/SimGrbl take `switchX` (FakeGrbl also `jogSpeed`). Picture styles spaced in mm are in
   app.js `SHADE`.
 - `samples/`: the three sample drawings behind the "or Hello World · UVU logo · HELLO.png" links.
 
 ## Run and test
 - Local: `node tools/serve.mjs 8765` (or `python -m http.server <port>`), open `http://localhost:8765/`.
-- Tests: `node --test tests/*.test.mjs` (233 tests, 2-5 minutes; `loss.test.mjs` = power, cable or page lost mid-plot; a bare `tests/` doesn't work; no package.json,
+- Tests: `node --test tests/*.test.mjs` (241 tests, 2-5 minutes; `loss.test.mjs` = power, cable or page lost mid-plot; a bare `tests/` doesn't work; no package.json,
   no install). Grbl/plot tests use FakeGrbl with real timers, so they are slow and timing-sensitive
   on a busy machine.
 - Browser-only code (`svg.js`, `app.js`, `machine.js` UI) has no node tests: check it with

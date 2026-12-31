@@ -8,6 +8,7 @@ import { setDirection, uprightPen, saveSetting } from './calibrate.js';
 import { loadDefaults, saveDefaults, capture, plotterOff, describe } from './defaults.js';
 import { home } from './home.js';
 import { plannedTimes, estimate, minutesText } from './progress.js';
+import { keepAwake } from './awake.js';
 import { jobKey, loadResume, saveResume, makeRecord, rebase, rescale, restoreRefs, restorePen, follow, turned, lowest, checkPoint, share } from './resume.js';
 
 const $ = id => document.getElementById(id);
@@ -85,8 +86,13 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
     $('mMsg').classList.toggle('bad', bad || !!w);
   };
 
+  // The computer stays awake from Plot to the end of the plot, Pause included. Every start and end of a
+  // plot goes through refresh(). (never over another message; the simulator has no connection to lose)
+  const awake = keepAwake(() => { if (!sim && !$('mMsg').textContent) say("This browser can't keep the computer awake. If it sleeps, the plot stops."); });
+
   // ---------- state shown on screen ----------
   function refresh() {
+    awake(running);
     const on = !!grbl;
     $('offline').hidden = on;
     $('live').hidden = !on;
