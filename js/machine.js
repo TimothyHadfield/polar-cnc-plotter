@@ -88,7 +88,7 @@ export function initMachine({ getJob, getSettings, onPen, api }) {
 
   // The computer stays awake from Plot to the end of the plot, Pause included. Every start and end of a
   // plot goes through refresh(). (never over another message; the simulator has no connection to lose)
-  const awake = keepAwake(() => { if (!sim && !$('mMsg').textContent) say("This browser can't keep the computer awake. If it sleeps, the plot stops."); });
+  const awake = keepAwake(() => { if (!sim && !$('mMsg').textContent) say("This browser can't keep the computer awake."); });
 
   // ---------- state shown on screen ----------
   function refresh() {

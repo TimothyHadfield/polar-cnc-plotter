@@ -398,4 +398,12 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
 - **Found on the way:** Stop, then jog, Disconnect, Connect, Resume turned the rest or drew in the air (fixed); a page in the
   background saved no resume point (fixed).
 - **Verified how:** `tests/loss.test.mjs`, seen failing on the old code first; see progress.md. Nothing on the real machine.
-- **Open:** Tim's checks on the machine; a screen wake lock while plotting (not built).
+- **Open:** Tim's checks on the machine; a screen wake lock while plotting (built later the same day, next entry).
+
+## 2026-12-31 (later) · Resume seen in a browser; the laptop stays awake while plotting (builder, from the root manager chat)
+- **Asked:** same words as above. Brief: the browser check still owed, and the screen wake lock.
+- **Decided:** the lock hangs on `refresh()`, which every start and end of a plot already goes through, so no ending can miss it. Paused
+  keeps it. When the browser can't: one line in the message place, never over another message (Claude's wording).
+- **Built:** `js/awake.js`, two lines in `js/machine.js`, `tests/awake.test.mjs`.
+- **Verified how:** all 8 new tests seen failing on the old code first; details and screenshots in progress.md.
+- **Open:** that Windows really stays awake for a whole plot; everything on the real machine.

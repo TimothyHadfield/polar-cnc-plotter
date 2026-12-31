@@ -1,7 +1,7 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-12-31 (app fixes for a plot cut short; Tim printing plate20 + plate17, see the 12-29 section). For Claude only; Tim doesn't read
+_Last updated 2026-12-31 (app fixes for a plot cut short, laptop kept awake while plotting; Tim printing plate20 + plate17, see the 12-29 section). For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -38,9 +38,19 @@ pretend plotter that keeps its real position across connections; 13 of its 14 te
 - Pause then a quick Resume: `Grbl.letGo` waits for `Hold:0`, then one `~`. Console during a plot: "Busy: plotting.", nothing sent.
 - `FakeGrbl` has `holdMs` (slowing down; `?demo` 150). **Can't be seen by the app:** 12 V lost while USB stays on (GRBL keeps counting):
   Stop, then treat the position as lost: lift the pen by hand, Set center, plot again.
-- **No browser was opened on this** (laptop had under 4 GB of commit memory): 393 px and laptop screenshots of the two messages and the longer
-  Resume "?" help text are still owed, and a headless load of index.html and sim.html. Live files = b753524 (compared byte for byte 12-31).
-- Not built, from the same review: a screen wake lock while plotting (laptop sleep stops the plot with the pen down).
+- **Seen in a browser 12-31 (later)**, headless Chrome, `?demo`, 393 x 659 and 1440 x 900: page left mid-plot -> "Unfinished plot at 10%. Set
+  center, then Resume." -> "Put the pen over the center…" -> both "Check the angle…" questions (the short one at 393 only) with the pen over the last line -> goes on from
+  the right line; Pause + quick Resume; Stop; the "?" help. All in view, no overflow, no page errors; sim.html v1 + v2 load. Nothing needed
+  fixing. At 393 px the open "?" help pushes the message below the fold (scrolls; phones can't plot anyway, left alone).
+
+## 2026-12-31 (later) · The computer stays awake while plotting (`js/awake.js`; software only, NOT run on the machine)
+- Screen Wake Lock from Plot / Resume to the end of the plot, Pause and pen changes included; let go at done, Stop, disconnect, error (hangs on
+  `refresh()`). Asked for again when the page is back on screen. Unsupported, refused or taken away: the plot goes on and the message place says
+  "This browser can't keep the computer awake." (Claude's wording), never over another message, not in the simulator.
+- `tests/awake.test.mjs`: 8 tests, all failed on the old code. *Measured*: headless Chrome really granted it, kept it through Pause, let go on Stop.
+- **Can't prevent:** a closed lid, Sleep picked by hand or the power button, sleep while the tab is hidden or the window minimized (the browser
+  lets go then), and on battery Windows or the browser may refuse or end it. Lid open, plugged in, plotter tab in front.
+- **Not measured:** that Windows really stays awake for a whole plot. Test: screen-off and sleep at 1 minute, a `?demo` plot of ~5 minutes.
 
 ## 2026-12-30 · Text tool: letters a font lacks (software only)
 - `js/text.js`: a letter the font lacks is drawn as its plain letter (ë as e, ß as ss, æ as ae); anything else is skipped
@@ -325,7 +335,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   `cad/cable-chain.scad`, `cad/carriage-2.scad`, `cad/extras.scad`, `cad/plotter-parts.scad`;
   plates `build/print/*.3mf`. Bambu CLI slice recipe: chat.md 11-15.
 - Tests: `node --test tests/*.test.mjs` (from PowerShell pass `(Get-ChildItem tests\*.test.mjs | % FullName)`;
-  piping through Select-String with 2>&1 loses the output) · last run 2026-12-31 (`--test-concurrency=1`): **233 passed / 0 failed**. With 2 files at once on a full CPU, 2 old timing tests failed and passed alone.
+  piping through Select-String with 2>&1 loses the output) · last run 2026-12-31 (`--test-concurrency=1`): **241 passed / 0 failed**. With 2 files at once on a full CPU, 2 old timing tests failed and passed alone.
 - Calibrate browser check: `node tools/check-calibrate.mjs phone|desktop <outdir> [baseUrl]`
   (Playwright WebKit on `sim.html?v=2`, ~3 min, background; 59 checks as of 11-15).
 - Connect check: `node tools/check-connect.mjs <outdir> [baseUrl]` (5 checks).

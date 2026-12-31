@@ -8,7 +8,7 @@ import { initMachine } from '../js/machine.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const until = async (f, what) => { for (const t = Date.now() + 15000; Date.now() < t; await wait(4)) if (f()) return; throw new Error('timed out: ' + what); };
-const LINE = "This browser can't keep the computer awake. If it sleeps, the plot stops.";
+const LINE = "This browser can't keep the computer awake.";
 const open = [];
 afterEach(async () => { for (const p of open.splice(0)) { p.el('disconnect').click(); await until(() => !p.m.getGrbl(), 'closing'); } });
 
