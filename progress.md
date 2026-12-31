@@ -38,6 +38,8 @@ pretend plotter that keeps its real position across connections; 13 of its 14 te
 - Pause then a quick Resume: `Grbl.letGo` waits for `Hold:0`, then one `~`. Console during a plot: "Busy: plotting.", nothing sent.
 - `FakeGrbl` has `holdMs` (slowing down; `?demo` 150). **Can't be seen by the app:** 12 V lost while USB stays on (GRBL keeps counting):
   Stop, then treat the position as lost: lift the pen by hand, Set center, plot again.
+- **No browser was opened on this** (laptop had under 4 GB of commit memory): 393 px and laptop screenshots of the two messages and the longer
+  Resume "?" help text are still owed, and a headless load of index.html and sim.html. Live files = b753524 (compared byte for byte 12-31).
 - Not built, from the same review: a screen wake lock while plotting (laptop sleep stops the plot with the pen down).
 
 ## 2026-12-30 · Text tool: letters a font lacks (software only)
