@@ -1,7 +1,7 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-12-31 (app fixes for a plot cut short, laptop kept awake while plotting; Tim printing plate20 + plate17, see the 12-29 section). For Claude only; Tim doesn't read
+_Last updated 2026-12-31 (app fixes for a plot cut short, laptop kept awake while plotting; plate17 printed, plate20 not: see the 12-31 evening section). For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -10,6 +10,24 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
    list as it was): `docs/archive/progress-2026-11-15.md` (search those words). Older:
    `docs/archive/progress-2026-10-27.md` and the other files in `docs/archive/`. Parts + `$`
    formulas: `docs/components.md`.
+
+## 2026-12-31 (evening) · Print status, parts explainer, what is known to be wrong (READ before any hardware work)
+- **Tim:** "I printed the base plate, still haven't printed the carraige things or the new stands yet." So plate17 is printed (the hex is on the
+  same plate; assumed printed too), plate20 is not. Real fit of plate17 not reported yet.
+- **Mismatch, unsettled:** notes say stands 3 were printed 11-16, and his bar needs their top pockets; there is no newer approved stand
+  design. The page says "To print" (his word) plus "two square pockets on top = you already have these".
+- **His feedback, relayed by the root manager chat:** the two-piece bar bends up because it is slightly longer than the gap between the stands; the left
+  half's wire channel does nothing; channel lips trap supports; the rubber pad has "hardly any cushion and the pen spring idea is better anyways".
+- **Gate check of plates 20 and 17:** `manager-data/ideas-2026-12-31/plotter-gate-check.md` at the root. Plate20: print the small tests first
+  (`build/stl/carriage2_fit_sc8uu.stl`; `build/stl/carriage2_fit_stage_plate.stl` + `build/v4/stl/carriage_fit_frame.stl`).
+  Measure: stand outside width (expect 340.0, belt tight, bar off), SC8UU height 34.0, slider top 16.1 from the motor end (max 16.3),
+  pen line 55-61 from the base's front edge, spare motor shaft 23.5, belts 1.38 thick / 6.0 wide.
+- **Then ONE redesign. NOT authorized by Tim yet** (the manager's message is not his go). Load `hardware-design` before any part.
+- **Parts explainer (private artifact):** https://claude.ai/artifact/T4kiN3Dxv9LWLfZ3Arv6PR (slug d313c691-6270-449f-aaa6-d69806049040): 50 parts,
+  13 build steps, 8 working mechanisms, single gear / belt drive. Source `docs/design-explainer/` (`parts.js` = all text and print status: update
+  `st` as he prints; `index.html`; `model.json` made by `tools/make-explainer-model.py`, needs OpenSCAD + trimesh, `--check` = clashes).
+  *Measured* in CAD: whole carriage clear of base 2, platter, stands, bar and cover at 6 positions; board cover touches base 2 only by 24 mm³ (its spring
+  grip, reasoned). Page checked headless: iPhone 15 WebKit, 1280 and 1440 wide Chrome, dark. Wire routes and the pen are drawn by eye, not measured.
 
 ## Audit 2026-12-01 (software only; nothing run on the machine)
 - `tests/audit.test.mjs` (SVG-to-pen, Resume, serial, fake-port panel tests). Polar core was sound (0.055 mm

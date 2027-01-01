@@ -407,3 +407,13 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
 - **Built:** `js/awake.js`, two lines in `js/machine.js`, `tests/awake.test.mjs`.
 - **Verified how:** all 8 new tests seen failing on the old code first; details and screenshots in progress.md.
 - **Open:** that Windows really stays awake for a whole plot; everything on the real machine.
+
+## 2026-12-31 (evening) · parts explainer artifact
+- **Asked:** "I printed the base plate, still haven't printed the carraige things or the new stands yet. I want you to create a detailed
+  artifact showing every single part and function of our current design and how it is assembled and works with the rest of our design,
+  and what everything's purpose is. Also you might recieve a message from another chat soon."
+- **Built:** private artifact (link and source in progress.md), `tools/make-explainer-model.py`, `docs/design-explainer/`.
+- **Decided (Claude's, he didn't specify):** tabs Parts / Build / How it works; known problems shown as "Watch out" on the part itself;
+  belt drive behind a switch; build starts with a test-and-measure step.
+- **Message from the root manager chat:** his feedback + gate check; recorded in progress.md as information, not as a go.
+- **Open:** how plate17 fits; the measurements; whether he has stands 3; then one redesign, if he says so.

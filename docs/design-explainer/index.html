@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polar plotter parts</title>
+<meta name="claude:search" content="Interactive 3D guide to a home-built polar pen plotter. Tap any part to see what it is for, how it attaches, what it works with and whether it is printed yet. Step through the build in order, run the platter, carriage, pen lift, spring pen head lock, belt tensioner and cable chain, and switch between single gear and belt drive.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e9e7,#191a1a);--panel:light-dark(#fff,#232424);--ink:light-dark(#1c1d1c,#f0f0ee);--soft:light-dark(#5b5e5b,#adb0ac);--line:light-dark(#dcdcd8,#3a3c3b);--fill:light-dark(#f2f2ef,#2e3030);--acc:light-dark(#14713a,#5cc983);--onacc:light-dark(#fff,#0d1f14);--warn:light-dark(#9a4a00,#f0a860);--warnbg:light-dark(#fdf0e0,#3a2a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+h1,h2,h3,p,ul,ol{margin:0}
+button{font:600 15px/1.2 Barlow,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#view{position:relative;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;color:var(--soft)}
+#load i{display:block;width:200px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#load b{display:block;height:100%;width:0;background:var(--acc)}
+.float{position:absolute;background:var(--panel);border-radius:12px;box-shadow:0 1px 5px #0002}
+#drive{top:12px;left:12px;display:flex;padding:3px}
+#drive button{min-height:40px;border-radius:9px;color:var(--soft)}
+#drive button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+#whole{top:12px;right:12px;min-height:46px;color:var(--soft)}
+#apart{left:12px;bottom:12px;width:min(280px,calc(100% - 24px));padding:4px 14px;display:flex;gap:12px;align-items:center;font-weight:600;color:var(--soft)}
+input[type=range]{flex:1;width:100%;height:44px;margin:0;accent-color:var(--acc)}
+aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+#tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px;flex:none}
+#tabs button{flex:1;min-height:50px;border-radius:0;color:var(--soft);font-size:16px;box-shadow:inset 0 0 0 var(--acc)}
+#tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+#panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 22px;scrollbar-gutter:stable}
+#foot{flex:none;border-top:1px solid var(--line);padding:8px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+#foot[hidden]{display:none}
+#foot span{color:var(--soft);font-variant-numeric:tabular-nums}
+h2{font-size:25px;line-height:1.15;font-weight:700;text-wrap:balance}
+h3{font-size:14px;font-weight:600;color:var(--soft);margin:16px 0 3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--fill);min-height:44px;padding:0 12px;font-size:15px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.chips b{font-weight:700;margin-right:3px}
+.list{list-style:none;padding:0}
+.list button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font-weight:500;font-size:16px;padding:0 8px;margin:0 -8px;width:calc(100% + 16px)}
+.list button:hover{background:var(--fill)}
+.list i{flex:none;width:13px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1px #0003}
+.list span{flex:1}.list small{font-size:14px;color:var(--soft)}
+.list small.print,.st.print{color:var(--warn);font-weight:600}
+.back{margin:-6px 0 4px -14px;color:var(--acc)}
+.st{font-size:15px;color:var(--soft);margin-top:3px}
+.st b{color:var(--acc)}.st.print b,.st.buy b{color:var(--warn)}
+.why{font-size:18px;line-height:1.4;margin-top:12px}
+.watch{background:var(--warnbg);border-radius:10px;padding:10px 12px;margin-top:16px}
+.watch b{display:block;color:var(--warn);font-size:14px}
+ol{padding-left:22px}ol li{margin:7px 0;padding-left:4px}ol li::marker{font-weight:700;color:var(--acc)}
+.go{background:var(--acc);color:var(--onacc)}.go:disabled{opacity:.35;cursor:default}
+.plain{background:var(--fill)}.plain:disabled{opacity:.4;cursor:default}
+.mech{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+.mech button{background:var(--fill);padding:0 6px}
+.mech button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.ctl{display:flex;gap:10px;align-items:center;margin:10px 0 2px}
+.ctl output{min-width:86px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+.path button{background:var(--fill);font-weight:500;padding:0 10px}
+.path svg{width:12px;height:12px;flex:none;color:var(--soft)}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax(0,54%)}aside{border-left:0;border-top:1px solid var(--line)}#panel{padding:10px 16px 18px}h2{font-size:22px}.why{font-size:17px;margin-top:8px}#drive{top:8px;left:8px}#drive button{padding:0 11px}#whole{top:8px;right:8px}#apart{left:8px;bottom:8px;width:210px;padding:0 12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head><body>
+<main>
+  <section id="view" aria-label="3D model of the plotter">
+    <canvas id="c"></canvas>
+    <div id="load" role="status"><span>Loading the 3D model</span><i><b></b></i></div>
+    <div class="float" id="drive" role="group" aria-label="Platter drive"><button data-d="single" aria-pressed="true">Single gear</button><button data-d="belt" aria-pressed="false">Belt drive</button></div>
+    <button class="float" id="whole">Whole view</button>
+    <label class="float" id="apart">Apart<input type="range" min="0" max="1" step="0.01" value="0"></label>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist"><button role="tab" data-t="parts">Parts</button><button role="tab" data-t="build">Build</button><button role="tab" data-t="how">How it works</button></div>
+    <div id="panel" role="tabpanel" tabindex="-1"></div>
+    <div id="foot" hidden></div>
+  </aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { PARTS, GROUPS, STATUS, STEPS } from './parts.js';
+{
+const $ = s => document.querySelector(s), keys = Object.keys(PARTS), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+// ---------- state
+const S = { tab: 'parts', part: null, filter: null, step: 0, mech: 'draw', drive: 'single', apart: 0,
+  c: -40, th: 0, up: 0, press: 0, lock: 1, wedge: .6, fly: 0 };
+let N, ready = false, dirty = true;
+
+// ---------- scene (z up, millimetres, same frame as the CAD)
+const canvas = $('#c'), view = $('#view');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 5, 5000); cam.up.set(0, 0, 1);
+scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .75;
+const sun = new THREE.DirectionalLight('#fff', 1.7); sun.position.set(-250, -350, 600); sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -330, right: 330, top: 330, bottom: -330, near: 50, far: 1400 });
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .6; scene.add(sun);
+R.shadowMap.enabled = !matchMedia('(pointer: coarse)').matches; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ opacity: .2 })); floor.position.z = -6.2; floor.receiveShadow = true; scene.add(floor);
+const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = !calm; ctl.dampingFactor = .12; ctl.minDistance = 60; ctl.maxDistance = 1900; ctl.maxPolarAngle = 1.72;
+ctl.addEventListener('change', () => dirty = true);
+
+// holders: K = moving frames, P[key] = one group per part (pulled apart / flown in), M[name] = meshes
+const K = {}, P = {}, M = {};
+const group = (name, parent = scene) => (K[name] = new THREE.Group(), parent.add(K[name]), K[name]);
+const parentOf = { hex: 'rot', wheel: 'rot', wheel2: 'rot', pad: 'rot', paper: 'rot', ring: 'rot',
+  blocks: 'car', plate: 'car', cframe: 'car', stage: 'car', bridge: 'car', bslider: 'car', bwedge: 'car', cmoving: 'car',
+  head: 'lift', collets: 'lift', sleeve: 'lift', pen: 'lift' };
+
+function decode(o) {
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, g = new THREE.BufferGeometry();
+  const p = Float32Array.from(new Int16Array(bytes(o.p)), v => v / 100);
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(o.n)), 3, true));
+  g.setIndex(new THREE.BufferAttribute(new (o.w === 2 ? Uint16Array : Uint32Array)(bytes(o.i)), 1));
+  return g;
+}
+const mat = (c, m = 0, r = .55) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r });
+function put(key, name, geo, material, parent) {
+  const m = new THREE.Mesh(geo, material); m.castShadow = m.receiveShadow = true; m.userData = { key, rough: material.roughness };
+  (parent || P[key]).add(m); M[name] = m; return m;
+}
+
+// ---------- things drawn by the page: belts, chain pose, wires
+// ribbon along [x, z] points: `t` thick, `w` wide across the plane, tooth stripes from a texture
+function stripes() {
+  const k = document.createElement('canvas'); k.width = 8; k.height = 2; const x = k.getContext('2d');
+  x.fillStyle = '#35383a'; x.fillRect(0, 0, 8, 2); x.fillStyle = '#0c0d0e'; x.fillRect(0, 0, 4, 2);
+  const t = new THREE.CanvasTexture(k); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function ribbon(pts, t, w, geo, closed) {
+  const n = pts.length, pos = new Float32Array(n * 24), uv = new Float32Array(n * 16), nor = new Float32Array(n * 24); let s = 0;
+  for (let i = 0; i < n; i++) {
+    const a = pts[closed ? (i - 1 + n - 1) % (n - 1) : Math.max(0, i - 1)], b = pts[closed ? (i + 1) % (n - 1) : Math.min(n - 1, i + 1)], p = pts[i];
+    if (i) s += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+    const q = [[1, 0], [1, 1], [1, 1], [-1, 1], [-1, 1], [-1, 0], [-1, 0], [1, 0]], nn = [[1, 0], [1, 0], [0, 1], [0, 1], [-1, 0], [-1, 0], [0, -1], [0, -1]];
+    for (let k = 0; k < 8; k++) {
+      pos.set([p[0] + nx * t / 2 * q[k][0], q[k][1] * w, p[1] + nz * t / 2 * q[k][0]], (i * 8 + k) * 3);
+      nor.set([nx * nn[k][0], nn[k][1], nz * nn[k][0]], (i * 8 + k) * 3); uv.set([s / 2, .5], (i * 8 + k) * 2);
+    }
+  }
+  if (!geo) {
+    geo = new THREE.BufferGeometry(); const ix = [];
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < 8; k += 2) { const a = i * 8 + k, b = a + 1, c = a + 8, d = a + 9; ix.push(a, b, c, b, d, c); }
+    geo.setIndex(ix);
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.computeBoundingSphere(); return geo;
+}
+const arc = (cx, cz, r, a0, a1, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cz + r * Math.sin(a)]; });
+function xBelt(c) {          // open belt: clamp, idler, over the top, motor pulley, sliding block
+  const z = N.belt_z, zt = N.bf + N.belt_t / 2, rI = 6.37 + .5, rM = 5.09 + .5, xs = blockX();
+  return [[c - 7.6, zt], [c - N.br_x, zt], ...arc(-N.ix, z, rI, -Math.PI / 2, -Math.PI * 1.5), ...arc(N.mx, z, rM, Math.PI / 2, -Math.PI / 2), [c + N.br_x, zt], [c + xs + 2.1, zt]];
+}
+const blockX = () => N['slider_xs(wedge_in)'] - (S.wedge - .6) * 7.4 / 3;
+const chainXb = c => (N.ch_n * N.ch_p - Math.PI * N.ch_R + N.ch_xf + c + N.ch_mx) / 2;
+function chainPt(c, s) {
+  const a = chainXb(c) - N.ch_xf, L = Math.PI * N.ch_R;
+  if (s <= a) return [N.ch_xf + s, N.ch_zlo];
+  if (s <= a + L) { const f = (s - a) / N.ch_R; return [chainXb(c) + N.ch_R * Math.sin(f), N.ch_zlo + N.ch_R - N.ch_R * Math.cos(f)]; }
+  return [chainXb(c) - (s - a - L), N.ch_zlo + 2 * N.ch_R];
+}
+const tube = (pts, r = 1.9) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal'), pts.length * 5, r, 7);
+function penWirePts(c) {
+  const y = N.ch_y, L = N.ch_n * N.ch_p, p = [[c - 9, 30, 168], [c - 10, 35, 184], [c - 7, 39, 205], [c - 2, 45, N.ch_zlo + 32], [c + 8, y, N.ch_zlo + 32]];
+  for (let s = L; s >= 0; s -= 12) { const q = chainPt(c, s); p.push([q[0], y, q[1]]); }
+  p.push([N.ch_xf - 20, y + 1, N.ch_zlo], [N.ch_xf - 29, 63, N.ch_zlo + 1], [N.ch_xf - 20, 69.5, N.ch_zlo], [60, 69.5, N.ch_zlo - 1], [135, 69.5, N.ch_zlo - 1], [152, 69.5, N.ch_zlo - 2], [156, 69.5, 178], [156, 69.5, 120], [156, 69.5, 60], [156, 69.5, 14], [150, 69.5, 4], [130, 69.5, 3], [108, 69.5, 3], [99, 66, 8], [95, 58, 26], [86, 54, 36]);
+  return p;
+}
+
+// ---------- build the machine from model.json
+async function getJson(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+  const total = 1 * r.headers.get('x-size') || N_BYTES, rd = r.body.getReader(), ch = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); got += value.length; $('#load b').style.width = Math.min(100, got / total * 100) + '%'; }
+  return JSON.parse(await new Blob(ch).text());
+}
+const N_BYTES = 2039698;
+const EL = { uno: ['uno', 'chips', 'ports', 'button'], shield: ['shield', 'sockets', 'terminal', 'pins', 'black', 'white'], drivers: ['drivers', 'heatsinks', 'pots'] };
+let ink, inkTex, headRest;
+function build(data) {
+  N = data.nums; const D = data.parts;
+  group('rot').position.set(0, N.center_y, 0); group('car'); group('lift', K.car);
+  for (const k of keys) { P[k] = new THREE.Group(); (K[parentOf[k]] || scene).add(P[k]); }
+  const add = (key, name, o = D[name]) => put(key, name, decode(o), mat(o.c, o.m, o.r));
+  for (const k of ['base', 'hex', 'wheel', 'wheel2', 'pad', 'paper', 'ring', 'standR', 'standL', 'rods', 'blocks', 'plate', 'stage', 'cframe', 'head', 'sleeve', 'bridge', 'bslider', 'bwedge', 'spacers', 'ibolt', 'trayL', 'trayR', 'cfixed', 'cmoving', 'mount', 'cover', 'cscrews', 'dscrews', 'xscrews']) add(k, k);
+  for (const k of ['hex', 'wheel', 'wheel2', 'pad', 'paper', 'ring']) M[k].position.y = -N.center_y;
+  for (const m of ['xmotor', 'cmotor', 'dmotor']) for (const s of ['caps', 'body', 'core', 'screws', 'plug', 'label', 'shaft']) add(m, `${m}__${s}`);
+  for (const s of ['body', 'cap', 'tip']) add('pen', `pen__${s}`);
+  for (const s of ['body', 'lever']) add('switch', `switch__${s}`);
+  for (const k in EL) for (const s of EL[k]) add(k, `el__${s}`);
+  for (let i = 0; i < 6; i++) { add('collets', 'collet' + i); }
+  add('stage', 'slider'); P.stage.remove(M.slider); K.slide = new THREE.Group(); P.stage.add(K.slide); K.slide.add(M.slider);
+  // parts that spin about their own axis
+  const spin = (name, x, y, z) => { const g = new THREE.Group(), m = M[name]; m.parent.add(g); g.position.set(x, y, z); m.position.set(-x, -y, -z); g.add(m); K['spin_' + name] = g; };
+  add('xpulley', 'xpulley'); spin('xpulley', N.mx, 0, N.belt_z); spin('xmotor__shaft', N.mx, 0, N.belt_z);
+  add('idler', 'idler'); spin('idler', -N.ix, 0, N.belt_z); spin('cmotor__shaft', 0, N.center_y, 0);
+  add('dpulley', 'dpulley'); spin('dpulley', N.gb_xd, N.gb_yd, 0); spin('dmotor__shaft', N.gb_xd, N.gb_yd, 0);
+  const lg = decode(D.link), lm = mat(D.link.c, D.link.m, D.link.r);
+  for (let i = 0; i < N.ch_n; i++) put('links', 'link' + i, lg, lm);
+  // belts
+  const bm = () => new THREE.MeshStandardMaterial({ map: stripes(), roughness: .85, side: THREE.DoubleSide });
+  const b = put('belt', 'belt', ribbon(xBelt(0), N.belt_t, N.belt_w), bm()); b.position.y = N.sl_y0; b.frustumCulled = false;
+  const r1 = 60 / Math.PI + .3, r2 = 16 / Math.PI + .3, A = Math.atan2(N.gb_yd - N.center_y, N.gb_xd), h = Math.acos((r1 - r2) / N.v4_C);
+  const loop = [...arc(0, 0, r1, A + h, A + 2 * Math.PI - h, 40), ...arc(N.v4_C * Math.cos(A), N.v4_C * Math.sin(A), r2, A - h, A + h, 14)]; loop.push(loop[0]);
+  const db = put('dbelt', 'dbelt', ribbon(loop, 1.4, N.v4_belt_w, null, true), bm()); db.rotation.x = Math.PI / 2; db.position.set(0, N.center_y, N.v4_zb - N.v4_belt_w / 2);   // ribbon (x, z) -> world (x, y)
+  db.rotation.x = -Math.PI / 2; db.scale.z = -1; db.position.z = N.v4_zb - N.v4_belt_w / 2;
+  // wires (routes as the clips and channels lead them)
+  put('xwire', 'wireX', tube([[N.mx, -1.5, 110], [N.mx, -1.5, 80], [N.mx, -1.5, 30], [126, -1.5, 6], [115, -1.5, 3], [103, -1.5, 3], [97, 4, 8], [93, 12, 26], [84, 18, 35]]), mat('#2459b8'));
+  put('ywire', 'wireYc', tube([[0, 26, 17], [0, 40, 12], [0, 62, 10], [2, 75.8, 5], [18, 77, 4], [32, 74, 6], [37, 62, 20], [44, 46, 34], [56, 40, 36]]), mat('#b02a2a'));
+  put('ywire', 'wireYd', tube([[N.gb_xd, N.gb_yd + 24, 17], [N.gb_xd + 8, N.gb_yd + 31, 8], [-22, 76, 4], [-4, 75.8, 4], [18, 75.8, 4], [32, 74, 6], [37, 62, 20], [44, 46, 34], [56, 40, 36]]), mat('#b02a2a'));
+  put('penwire', 'wirePen', tube(penWirePts(0)), mat('#c9a227'));
+  put('usb', 'wireUsb', tube([[78, 70, 12], [78, 90, 11], [80, 120, 2], [92, 160, -3], [120, 210, -3.5]], 2.4), mat('#26282a'));
+  put('power', 'wirePow', tube([[46, 66, 30], [46, 84, 26], [44, 110, 4], [36, 150, -3], [10, 205, -3.5]], 2.2), mat('#a11d1d'));
+  // ink layer on the paper
+  ink = document.createElement('canvas'); ink.width = ink.height = 1024; inkTex = new THREE.CanvasTexture(ink); inkTex.colorSpace = THREE.SRGBColorSpace; inkTex.anisotropy = 8;
+  const paperTop = new THREE.Box3().setFromObject(M.paper).max.z;
+  const im = new THREE.Mesh(new THREE.CircleGeometry(98, 96), new THREE.MeshBasicMaterial({ map: inkTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  im.position.z = paperTop + .12; im.raycast = () => {}; P.paper.add(im); M.ink = im;
+  headRest = M.head.geometry.attributes.position.array.slice();
+  ready = true; $('#load').remove(); frameView('home', true); refresh();
+}
+
+// ---------- pose: everything that moves follows from S
+const stepVis = () => { const v = {}; for (let i = 0; i <= S.step; i++) for (const k in STEPS[i].add) v[k] = 1; if (STEPS[S.step].belt) v.wheel2 = 1; return v; };
+let lastC = null, lastPress = -1;
+function pose() {
+  const c = S.c, th = S.th, belt = drive() === 'belt', topUp = N.tl_top - N.v4c_Sw;
+  K.rot.rotation.z = th; K.car.position.x = c;
+  const lk = S.lock, off = clamp(1 - lk / .45, 0, 1), down = clamp((lk - .5) / .5, 0, 1), z = lk < 1 ? topUp * (1 - ease(down)) : S.up - S.press * N.ph_trav;
+  K.slide.position.z = z;
+  const headOut = -70 * ease(off);
+  P.head.userData.base = [0, headOut, z]; for (const k of ['collets', 'sleeve', 'pen']) P[k].userData.base = [0, headOut, z + S.press * N.ph_trav];
+  P.bwedge.userData.base = [0, -(S.wedge - .6) * 7.4, 0]; P.bslider.userData.base = [-(S.wedge - .6) * 7.4 / 3, 0, 0];
+  if (lastPress !== S.press) {                       // the four spring leaves bend, the slider side goes down
+    lastPress = S.press; const a = M.head.geometry.attributes.position, p = S.press * N.ph_trav, h0 = N.v4c_Sw - N.v4c_sb, yk = -12.5;
+    for (let i = 0; i < a.count; i++) {
+      const x = Math.abs(headRest[i * 3]), y = headRest[i * 3 + 1], zz = headRest[i * 3 + 2] - h0; let w = 0;
+      if (zz > 37.5) w = 1; else if (x >= 14.35 && y >= 14.35) w = zz <= 2.05 && x < 15.7 && y > 14.9 && y < 16.5 ? 0 : 1; else if (x >= 14.35) w = clamp((y - yk) / (14.5 - yk), 0, 1);
+      a.array[i * 3 + 2] = headRest[i * 3 + 2] + p * (1 - w);
+    }
+    a.needsUpdate = true;
+  }
+  K.spin_xpulley.rotation.y = K.spin_xmotor__shaft.rotation.y = -c / 32 * 2 * Math.PI; K.spin_idler.rotation.y = -c / 40 * 2 * Math.PI;
+  K.spin_cmotor__shaft.rotation.z = th; K.spin_dpulley.rotation.z = K.spin_dmotor__shaft.rotation.z = th * 3.75;
+  M.dbelt.material.map.offset.x = -th * 60 / Math.PI / 2;
+  const wc = c + S.wedge * 1e-3;
+  if (lastC !== wc) {
+    lastC = wc; ribbon(xBelt(c), N.belt_t, N.belt_w, M.belt.geometry);
+    for (let i = 0; i < N.ch_n; i++) { const a = chainPt(c, i * N.ch_p), b = chainPt(c, (i + 1) * N.ch_p), l = M['link' + i]; l.position.set(a[0], N.ch_y, a[1]); l.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); }
+    M.wirePen.geometry.dispose(); M.wirePen.geometry = tube(penWirePts(c));
+  }
+  // pulled apart + flying in
+  const st = S.tab === 'build' ? STEPS[S.step] : null, f = S.fly, ap = S.tab === 'build' ? 0 : ease(S.apart);
+  for (const k of keys) {
+    const b = P[k].userData.base || [0, 0, 0], e = PARTS[k].ex, d = st && ((st.add[k]) || (st.also && st.also[k])) || [0, 0, 0];
+    P[k].position.set(b[0] + e[0] * ap + d[0] * f, b[1] + e[1] * ap + d[1] * f, b[2] + e[2] * ap + d[2] * f);
+    if (parentOf[k] === 'rot' && (d[0] || d[1])) { const s = Math.sin(-th), q = Math.cos(-th), x = d[0] * f, y = d[1] * f; P[k].position.x = x * q - y * s; P[k].position.y = x * s + y * q; }
+  }
+}
+const drive = () => S.tab === 'build' ? (STEPS[S.step].belt ? 'belt' : 'single') : S.drive;
+
+// ---------- which parts show, glow or fade
+function focusSet() {
+  if (S.tab === 'build') { const s = STEPS[S.step]; return new Set(Object.keys(s.add).length ? [...Object.keys(s.add), ...Object.keys(s.belt ? s.also : {})] : s.look); }
+  if (S.tab === 'how') return S.mech === 'draw' ? null : new Set([...mech().path, ...(mech().extra || [])]);
+  if (S.part) return new Set([S.part]);
+  if (S.filter) return new Set(keys.filter(k => inFilter(k)));
+  return null;
+}
+const inFilter = k => S.filter === 'watch' ? !!PARTS[k].watch : PARTS[k].st === S.filter;
+function shown(k) {
+  const p = PARTS[k], d = drive(), loose = S.tab !== 'build' && S.apart > .02;
+  if (p.mode && p.mode !== d) return false;
+  if (loose && (p.wire || k === 'belt')) return false;
+  if (S.tab === 'build') { const v = stepVis(); return k === 'wheel' ? !!v.wheel && d === 'single' : !!v[k] || (STEPS[S.step].look || []).includes(k); }
+  return true;
+}
+function paint() {
+  const fs = focusSet(), solo = S.tab === 'parts' && S.part;
+  for (const k of keys) {
+    const vis = shown(k), on = !fs || fs.has(k); P[k].visible = vis;
+    P[k].traverse(m => {
+      if (!m.isMesh || m === M.ink) return; const a = m.material, ghost = !on;
+      if (a.transparent !== ghost) { a.transparent = ghost; a.needsUpdate = true; }
+      a.opacity = ghost ? (S.tab === 'build' ? .34 : solo ? .07 : .13) : 1; a.depthWrite = !ghost; m.castShadow = !ghost; m.renderOrder = ghost ? 2 : 0;
+    });
+  }
+  const d = drive(); M.wireYc.visible = d === 'single'; M.wireYd.visible = d === 'belt';
+  const pi = 2; for (let i = 0; i < 6; i++) M['collet' + i].visible = i === (S.tab === 'parts' && S.part === 'collets' ? colletShown : pi);
+  M.ink.visible = !fs || fs.has('paper');
+  dirty = true;
+}
+let colletShown = 2;
+
+// ---------- camera
+const pad = () => view.clientWidth < 821 ? 56 : 0;      // room for the slider on a phone
+let camAnim = null;
+function boxOf(list) { const b = new THREE.Box3(); scene.updateMatrixWorld(true); for (const k of list) if (P[k].visible) P[k].traverse(m => { if (m.isMesh && m.visible) b.expandByObject(m); }); return b; }
+function frameView(what, now, back) {
+  pose(); const list = what === 'home' ? keys.filter(k => !['usb', 'power'].includes(k)) : what, b = boxOf(list); if (b.isEmpty()) return;
+  const s = b.getBoundingSphere(new THREE.Sphere()), small = what !== 'home';
+  const r = Math.max(s.radius, 26) * (small ? 1.35 : S.apart > .02 ? 1.04 : .93), f = Math.tan(cam.fov * Math.PI / 360) * Math.min(1 - (small ? 0 : pad() / view.clientHeight), cam.aspect), dist = clamp(r / f * (small ? 1 : .98), 130, 1800);
+  let dir = back ? new THREE.Vector3(.5, 1, .6) : what === 'home' ? new THREE.Vector3(-.42, -1, .55) : viewDir(list); dir.normalize();
+  const to = { p: s.center.clone().addScaledVector(dir, dist), t: s.center.clone() };
+  if (now || calm) { cam.position.copy(to.p); ctl.target.copy(to.t); camAnim = null; ctl.update(); dirty = true; return; }
+  camAnim = { p0: cam.position.clone(), t0: ctl.target.clone(), ...to, s: performance.now() };
+}
+const BEHIND = ['belt', 'bridge', 'bslider', 'bwedge', 'xscrews', 'xpulley', 'uno', 'shield', 'drivers', 'usb', 'power', 'penwire', 'switch', 'mount', 'cover', 'dmotor', 'ywire', 'idler', 'spacers', 'blocks', 'links', 'cfixed', 'trayR', 'trayL', 'dbelt', 'dpulley', 'dscrews'];
+const viewDir = l => l.every(k => BEHIND.includes(k)) ? new THREE.Vector3(.5, 1, .75) : l.includes('cmotor') && l.length < 3 ? new THREE.Vector3(-.5, -1, .25) : new THREE.Vector3(-.42, -1, .5);
+ctl.addEventListener('start', () => camAnim = null);
+
+// ---------- how it works
+const pct = v => v;
+const rad = () => Math.round(-S.c), MECH = {
+  draw: { b: 'Draw', t: 'Two moves make every line', path: ['cmotor', 'xmotor', 'stage'],
+    text: () => 'The paper turns while the pen slides in and out. Turning alone draws a circle, sliding alone draws a straight spoke, and both together draw anything.' },
+  angle: { b: 'Turn', t: 'Turning the paper', get path() { return S.drive === 'belt' ? ['uno', 'drivers', 'dmotor', 'dpulley', 'dbelt', 'hex', 'wheel2', 'paper'] : ['uno', 'drivers', 'cmotor', 'hex', 'wheel', 'paper']; }, get extra() { return ['shield', 'ring', ...(S.drive === 'belt' ? ['cmotor'] : [])]; },
+    text: () => S.drive === 'belt' ? 'The side motor turns 3.75 times for one turn of the paper, so each step moves the edge only 0.05 mm. The middle motor is unplugged: its ball bearings just hold the platter.' : 'The motor turns the paper directly. Each step is 0.11°, which is about 0.18 mm at the edge of the drawing. If lines look stepped out there, that is what the belt drive fixes.',
+    ctl: [0, 360, 1, () => S.th * 180 / Math.PI, v => S.th = v * Math.PI / 180, v => v + '°', ['0°', '360°']] },
+  radius: { b: 'Slide', t: 'Sliding the pen in and out', path: ['uno', 'drivers', 'xmotor', 'xpulley', 'belt', 'bridge', 'plate', 'blocks', 'rods'], extra: ['shield', 'idler', 'bslider', 'bwedge', 'pen', 'head', 'stage', 'cframe', 'sleeve', 'collets', 'paper'],
+    text: () => 'The motor pulls the belt, the belt pulls the clamp on the back of the carriage, and the bearings keep it straight on the rods. The idler only turns the belt round.',
+    ctl: [0, 92, 1, () => -S.c, v => S.c = -v, v => v + ' mm out', ['Center', 'Edge']] },
+  pen: { b: 'Pen', t: 'Lowering and pressing the pen', path: ['uno', 'drivers', 'stage', 'head', 'collets', 'pen', 'paper'], extra: ['sleeve', 'cframe', 'shield'],
+    text: () => S.press > .02 ? 'The tip is on the paper and the slider keeps going, so the printed springs bend. That bend is the pen pressure. At 3.5 mm a stop takes over.' : 'The stage’s motor turns a screw, which moves the slider, the head and the pen together. Lift it off the paper to travel without drawing.',
+    ctl: [0, 1, .01, () => S.press > 0 ? .5 + S.press / 2 : .5 - S.up / 12, v => { S.up = v < .5 ? (.5 - v) * 12 : 0; S.press = v > .5 ? (v - .5) * 2 : 0; }, () => S.press > .02 ? 'Press ' + (S.press * 3.5).toFixed(1) : S.up > .05 ? 'Up ' + S.up.toFixed(1) : 'Touching', ['Up', 'Touching', 'Pressed']] },
+  lock: { b: 'Head lock', t: 'Locking the head on without screws', path: ['stage', 'cframe', 'head'], extra: ['collets', 'sleeve', 'pen'],
+    text: () => S.lock < .46 ? 'Slider all the way up. Only here do the head’s tabs line up with the openings in the frame, so it goes straight on.' : S.lock < .99 ? 'Going down. The tabs slide behind the frame’s edge.' : 'Locked. In the drawing range no opening lines up, so the head can’t come off. To remove it, go back up and pull.',
+    ctl: [0, 1, .01, () => S.lock, v => S.lock = v, () => S.lock < .46 ? 'Going on' : S.lock < .99 ? 'Going down' : 'Locked', ['Off', 'Locked']] },
+  wedge: { b: 'Belt wedge', t: 'Tightening the belt', path: ['bwedge', 'bslider', 'belt'], extra: ['bridge', 'plate'],
+    text: () => 'Push the wedge in from behind and it forces the sliding block toward the middle, pulling the belt’s end with it. Friction holds it there, so nothing needs tying.',
+    ctl: [0, 1, .01, () => S.wedge, v => S.wedge = v, () => (S.wedge * 2.47).toFixed(1) + ' mm', ['Loose', 'Tight']] },
+  chain: { b: 'Chain', t: 'Keeping the wires out of the way', path: ['stage', 'penwire', 'cmoving', 'links', 'cfixed', 'trayR', 'standR'], extra: ['cframe', 'trayL', 'shield', 'uno', 'plate'],
+    text: () => 'The pen stage’s wires ride inside the chain. One end moves with the carriage and the other stays put, so the chain rolls over itself. After the fixed end, the wires never move again.',
+    ctl: [0, 92, 1, () => -S.c, v => S.c = -v, v => v + ' mm out', ['Center', 'Edge']] },
+  base: { b: 'Stands', t: 'Holding the stands without bolts', path: ['base', 'standR', 'standL', 'rods'], extra: [],
+    text: () => 'A rail on each side of the base fits a groove under each stand, and a stop at the back sets where they end. Springs cut into the rails push the stands tight, so they shouldn’t rock. Nobody has tried these springs on a real stand yet.' },
+};
+const mech = () => MECH[S.mech];
+const ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+// drawing demo: a five-petal shape, left on the paper as ink
+let run = null;
+const penOut = a => 48 + 34 * Math.cos(5 * a / 2);
+function inkTo(r, th, first) {
+  const x = ink.getContext('2d'), a = Math.PI - th, k = 1024 / 196, px = 512 + r * Math.cos(a) * k, py = 512 - r * Math.sin(a) * k;
+  x.lineWidth = 7; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#1b2f8a';
+  if (!first) { x.beginPath(); x.moveTo(...inkTo.p); x.lineTo(px, py); x.stroke(); inkTex.needsUpdate = true; } inkTo.p = [px, py];
+}
+function startDraw() {
+  ink.getContext('2d').clearRect(0, 0, 1024, 1024); inkTex.needsUpdate = true; S.apart = 0; $('#apart input').value = 0; S.lock = 1; S.press = 0; S.up = 5;
+  run = { a: 0, t: performance.now(), phase: 'down', c0: S.c, th0: S.th % (2 * Math.PI) }; paint(); foot();
+}
+function stopDraw() { if (!run) return; run = null; S.up = 0; S.press = 0; foot(); dirty = true; }
+function tickDraw(now) {
+  const dt = Math.min(.05, (now - run.t) / 1000); run.t = now;
+  if (run.phase === 'down') { run.k = Math.min(1, (run.k || 0) + dt / .9); const e = ease(run.k); S.c = run.c0 + (-penOut(0) - run.c0) * e; S.th = run.th0 * (1 - e); S.up = 5 * (1 - clamp((run.k - .8) / .2, 0, 1)); if (run.k >= 1) { run.phase = 'go'; inkTo(penOut(0), 0, true); } }
+  else if (run.phase === 'go') { const end = 4 * Math.PI, n = 4; for (let i = 0; i < n; i++) { run.a = Math.min(end, run.a + dt / n * .9); S.th = run.a; S.c = -penOut(run.a); inkTo(-S.c, S.th); } if (run.a >= end) run.phase = 'up'; }
+  else { S.up = Math.min(5, S.up + dt * 12); if (S.up >= 5) { run = null; foot(); } }
+  dirty = true;
+}
+
+// ---------- panel
+const dot = k => { const p = PARTS[k], n = { collets: 'collet2', links: 'link0', uno: 'el__uno', shield: 'el__shield', drivers: 'el__heatsinks', penwire: 'wirePen', xwire: 'wireX', ywire: 'wireYc', usb: 'wireUsb', power: 'wirePow', pen: 'pen__cap', switch: 'switch__body', cmotor: 'cmotor__body', xmotor: 'xmotor__body', dmotor: 'dmotor__body' }[k] || k; const m = M[n]; return !m ? '#999' : m.material.map ? '#222426' : '#' + m.material.color.getHexString(); };
+const row = k => `<li><button data-p="${k}"><i style="background:${dot(k)}"></i><span>${PARTS[k].name}${PARTS[k].qty ? ' × ' + PARTS[k].qty : ''}</span><small class="${PARTS[k].st}">${STATUS[PARTS[k].st]}</small></button></li>`;
+const pick = (k, cls = '') => `<button data-p="${k}" class="${cls}">${PARTS[k].name}</button>`;
+function panel() {
+  const el = $('#panel'); let h = '';
+  if (S.tab === 'parts' && S.part) {
+    const k = S.part, p = PARTS[k];
+    h = `<button class="back" data-back>All parts</button><h2>${p.name}${p.qty ? ' × ' + p.qty : ''}</h2><p class="st ${p.st}"><b>${STATUS[p.st]}</b> · ${GROUPS[p.g].replace(', for later', '')}</p>
+      <p class="why">${esc(p.why)}</p>${p.watch ? `<div class="watch"><b>Watch out</b>${esc(p.watch)}</div>` : ''}
+      ${k === 'collets' ? `<h3>Show a size (mm)</h3><div class="chips">${[8, 9.5, 11, 12.5, 14, 16].map((s, i) => `<button data-col="${i}" aria-pressed="${i === colletShown}">${s}</button>`).join('')}</div>` : ''}
+      <h3>How it goes on</h3><p>${esc(p.on)}</p><h3>Works with</h3><div class="chips">${p.w.map(x => pick(x)).join('')}</div>
+      <h3>${p.st === 'print' || p.st === 'printed' ? 'Print' : 'Part'}</h3><p>${esc(p.make)}</p>`;
+  } else if (S.tab === 'parts') {
+    const cnt = f => keys.filter(k => f === 'watch' ? PARTS[k].watch : PARTS[k].st === f).length;
+    h = `<h2>${keys.length} parts, and what each one is for</h2><p class="st">Tap one here or in the model.</p>
+      <div class="chips" style="margin-top:12px">${['print', 'printed', 'have', 'buy', 'later', 'watch'].map(f => `<button data-f="${f}" aria-pressed="${S.filter === f}"><b>${cnt(f)}</b> ${f === 'watch' ? 'Watch out' : STATUS[f]}</button>`).join('')}</div>`;
+    GROUPS.forEach((g, i) => { const l = keys.filter(k => PARTS[k].g === i && (!S.filter || inFilter(k))); if (l.length) h += `<h3>${g}</h3><ul class="list">${l.map(row).join('')}</ul>`; });
+  } else if (S.tab === 'build') {
+    const s = STEPS[S.step], l = [...new Set([...Object.keys(s.add), ...(s.look || []), ...(s.belt ? ['wheel2'] : [])])];
+    h = `<h2>${s.t}</h2><ol>${s.do.map(d => `<li>${esc(d)}</li>`).join('')}</ol><h3>Right when</h3><p>${esc(s.ok)}</p><h3>Parts in this step</h3><div class="chips">${l.map(x => pick(x)).join('')}</div>`;
+  } else {
+    const m = mech();
+    h = `<div class="mech">${Object.entries(MECH).map(([k, v]) => `<button data-m="${k}" aria-pressed="${k === S.mech}">${v.b}</button>`).join('')}</div><h2>${m.t}</h2>`;
+    if (m.ctl) { const [a, b, st, g, , f, e] = m.ctl; h += `<div class="ctl"><input id="mc" type="range" min="${a}" max="${b}" step="${st}" value="${g()}" aria-label="${m.t}"><output>${f(Math.round(g() * 100) / 100)}</output></div><div class="ends" style="margin-right:96px">${e.map(x => `<span>${x}</span>`).join('')}</div>`; }
+    h += `<p class="why" id="mt">${m.text()}</p><h3>${S.mech === 'draw' ? 'Motors' : 'In order'}</h3><div class="path">${m.path.map(k => pick(k)).join(S.mech === 'draw' || S.mech === 'base' ? '' : ARROW)}</div>`;
+  }
+  el.innerHTML = h;
+}
+function foot() {
+  const f = $('#foot'); f.hidden = !(S.tab === 'build' || (S.tab === 'how' && S.mech === 'draw'));
+  f.innerHTML = S.tab === 'build' ? `<button class="plain" data-n="-1" ${S.step ? '' : 'disabled'}>Back</button><span>${S.step + 1} of ${STEPS.length}</span><button class="go" data-n="1" ${S.step < STEPS.length - 1 ? '' : 'disabled'}>Next</button>`
+    : `<button class="go" style="flex:1" data-draw>${run ? 'Stop' : 'Draw a flower'}</button>`;
+}
+function refresh() {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === S.tab));
+  const d = drive(); document.querySelectorAll('#drive button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
+  $('#drive').style.visibility = $('#apart').style.visibility = S.tab === 'build' ? 'hidden' : '';
+  panel(); foot(); if (ready) { pose(); paint(); }
+}
+const top0 = () => $('#panel').scrollTop = 0;
+function rest() { S.lock = 1; S.press = 0; S.up = 0; S.wedge = .6; S.fly = 0; S.c = -40; }
+function setTab(t) { stopDraw(); rest(); S.tab = t; S.part = null; if (t !== 'parts') S.filter = null; if (t === 'how') { S.apart = 0; $('#apart input').value = 0; } refresh(); top0(); if (t === 'build') enterStep(); else if (t === 'how') openMech(S.mech); else frameView('home'); }
+let backTo = null, listTop = 0;
+function openPart(k) {
+  if (!ready) return; if (S.tab === 'parts' && !S.part) listTop = $('#panel').scrollTop;
+  backTo = S.tab !== 'parts' ? { tab: S.tab, step: S.step, mech: S.mech } : S.part ? backTo : null;
+  stopDraw(); if (S.tab !== 'parts') rest(); S.tab = 'parts'; S.part = k; const p = PARTS[k];
+  if (p.mode) S.drive = p.mode; if ((p.wire || k === 'belt') && S.apart) { S.apart = 0; $('#apart input').value = 0; }
+  refresh(); top0(); frameView([k]);
+}
+function enterStep() { S.fly = calm ? 0 : 1; refresh(); top0(); const s = STEPS[S.step], l = [...Object.keys(s.add), ...(s.look || [])], f = S.fly; S.fly = 0; frameView(s.near || (l.length > 6 || S.step === 3 ? 'home' : l), false, s.back); S.fly = f; flyT = performance.now(); pose(); }
+let flyT = 0;
+function openMech(m) { stopDraw(); rest(); S.mech = m; if (m === 'lock') S.lock = 0; refresh(); top0(); frameView(m === 'draw' ? 'home' : m === 'pen' || m === 'lock' ? ['head', 'stage', 'pen'] : m === 'wedge' ? ['bwedge', 'bslider', 'bridge'] : m === 'chain' ? ['links', 'trayR', 'trayL', 'cmoving', 'stage'] : m === 'angle' ? ['paper', 'cmotor', 'uno'] : 'home'); if (m === 'lock') play(1, 2600); }
+let auto = null;
+function play(to, ms) { auto = calm ? null : { s: performance.now() + 700, ms }; if (calm) { S.lock = to; refresh(); } }
+
+// ---------- input
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); });
+$('#drive').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !ready) return; S.drive = b.dataset.d; if (S.part && PARTS[S.part].mode && PARTS[S.part].mode !== S.drive) S.part = null; refresh(); });
+$('#whole').addEventListener('click', () => ready && frameView('home'));
+$('#apart input').addEventListener('input', e => { S.apart = +e.target.value; if (!ready) return; if (run) stopDraw(); paint(); pose(); if (!S.part) frameView('home', true); dirty = true; });
+$('#panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.p) openPart(d.p);
+  else if (d.f) { S.filter = S.filter === d.f ? null : d.f; if (S.filter === 'later') S.drive = 'belt'; const y = $('#panel').scrollTop; refresh(); $('#panel').scrollTop = y; }
+  else if (d.col) { colletShown = +d.col; refresh(); }
+  else if (d.m) openMech(d.m);
+  else if ('back' in d) { S.part = null; if (backTo) { const t = backTo; backTo = null; S.step = t.step; S.mech = t.mech; setTab(t.tab); } else { refresh(); $('#panel').scrollTop = listTop; frameView('home'); } }
+});
+$('#panel').addEventListener('input', e => { if (e.target.id !== 'mc') return; auto = null; const m = mech(); m.ctl[4](+e.target.value); e.target.nextElementSibling.textContent = m.ctl[5](+e.target.value); $('#mt').textContent = m.text(); dirty = true; });
+$('#foot').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !ready) return; if (b.dataset.n) { S.step = clamp(S.step + +b.dataset.n, 0, STEPS.length - 1); enterStep(); } else if (run) stopDraw(); else { startDraw(); } });
+let downAt = null; const ray = new THREE.Raycaster();
+canvas.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!ready || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
+  const hit = ray.intersectObjects(keys.filter(k => P[k].visible).map(k => P[k]), true).find(h => h.object.userData.key && h.object.visible);
+  if (hit) openPart(hit.object.userData.key);
+});
+
+// ---------- loop: draws only when something changed
+function size() { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, 0, pad() / 2 - 4, w, h); dirty = true; if (ready && !S.part && S.tab !== 'build') frameView('home', true); }
+new ResizeObserver(size).observe(view); size();
+R.setAnimationLoop(now => {
+  if (!ready) return;
+  if (run) tickDraw(now);
+  if (S.fly > 0) { S.fly = 1 - ease(clamp((now - flyT - 250) / 1100, 0, 1)); dirty = true; }
+  if (auto) { const k = clamp((now - auto.s) / auto.ms, 0, 1); if (k > 0) { S.lock = k; const m = mech(), i = $('#mc'); if (i) { i.value = k; i.nextElementSibling.textContent = m.ctl[5](k); $('#mt').textContent = m.text(); } dirty = true; } if (k >= 1) auto = null; }
+  if (camAnim) { const k = ease(clamp((now - camAnim.s) / 650, 0, 1)); cam.position.lerpVectors(camAnim.p0, camAnim.p, k); ctl.target.lerpVectors(camAnim.t0, camAnim.t, k); if (k >= 1) camAnim = null; dirty = true; }
+  ctl.update(); if (!dirty) return; dirty = false; pose(); R.render(scene, cam);
+});
+refresh.call(null, S.tab);
+getJson('./model.json').then(build).catch(e => { console.error(e); const l = $('#load'); if (l) l.innerHTML = '<span>The 3D model didn’t load. Reload the page to try again. The parts list still works.</span>'; });
+window.__plotter = { S, openPart, setTab, openMech, STEPS, keys };
+}
+</script>
+</body></html>
