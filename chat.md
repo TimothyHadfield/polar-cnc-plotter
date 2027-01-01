@@ -417,3 +417,6 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   belt drive behind a switch; build starts with a test-and-measure step.
 - **Message from the root manager chat:** his feedback + gate check; recorded in progress.md as information, not as a go.
 - **Open:** how plate17 fits; the measurements; whether he has stands 3; then one redesign, if he says so.
+- **His reply:** artifact wiring wrong; base holders snap off; motor can't go in past them; "just things to think about and know because we
+  should stop messing it up". Causes and the measurements needed are in progress.md; wire ends and warnings fixed on the page; two lines
+  added to the `hardware-design` gate (thin upright posts; way in with plug, cord, tilt and hand). Nothing redesigned.

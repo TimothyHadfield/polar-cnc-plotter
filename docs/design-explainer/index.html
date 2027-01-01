@@ -178,7 +178,7 @@ const tube = (pts, r = 1.9) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3
 function penWirePts(c) {
   const y = N.ch_y, L = N.ch_n * N.ch_p, p = [[c - 9, 30, 168], [c - 10, 35, 184], [c - 7, 39, 205], [c - 2, 45, N.ch_zlo + 32], [c + 8, y, N.ch_zlo + 32]];
   for (let s = L; s >= 0; s -= 12) { const q = chainPt(c, s); p.push([q[0], y, q[1]]); }
-  p.push([N.ch_xf - 20, y + 1, N.ch_zlo], [N.ch_xf - 29, 63, N.ch_zlo + 1], [N.ch_xf - 20, 69.5, N.ch_zlo], [60, 69.5, N.ch_zlo - 1], [135, 69.5, N.ch_zlo - 1], [152, 69.5, N.ch_zlo - 2], [156, 69.5, 178], [156, 69.5, 120], [156, 69.5, 60], [156, 69.5, 14], [150, 69.5, 4], [130, 69.5, 3], [108, 69.5, 3], [99, 66, 8], [95, 58, 26], [86, 54, 36]);
+  p.push([N.ch_xf - 20, y + 1, N.ch_zlo], [N.ch_xf - 29, 63, N.ch_zlo + 1], [N.ch_xf - 20, 69.5, N.ch_zlo], [60, 69.5, N.ch_zlo - 1], [135, 69.5, N.ch_zlo - 1], [152, 69.5, N.ch_zlo - 2], [156, 69.5, 178], [156, 69.5, 120], [156, 69.5, 60], [156, 69.5, 14], [150, 69.5, 4], [130, 69.5, 3], [108, 69.5, 3], [99, 66, 8], [97, 60, 26], [92, 52, 38], [72, 46, 38.8], [62, 43, 38.5], [57.2, 42.2, 32]);
   return p;
 }
 
@@ -219,13 +219,13 @@ function build(data) {
   const loop = [...arc(0, 0, r1, A + h, A + 2 * Math.PI - h, 40), ...arc(N.v4_C * Math.cos(A), N.v4_C * Math.sin(A), r2, A - h, A + h, 14)]; loop.push(loop[0]);
   const db = put('dbelt', 'dbelt', ribbon(loop, 1.4, N.v4_belt_w, null, true), bm()); db.rotation.x = Math.PI / 2; db.position.set(0, N.center_y, N.v4_zb - N.v4_belt_w / 2);   // ribbon (x, z) -> world (x, y)
   db.rotation.x = -Math.PI / 2; db.scale.z = -1; db.position.z = N.v4_zb - N.v4_belt_w / 2;
-  // wires (routes as the clips and channels lead them)
-  put('xwire', 'wireX', tube([[N.mx, -1.5, 110], [N.mx, -1.5, 80], [N.mx, -1.5, 30], [126, -1.5, 6], [115, -1.5, 3], [103, -1.5, 3], [97, 4, 8], [93, 12, 26], [84, 18, 35]]), mat('#2459b8'));
-  put('ywire', 'wireYc', tube([[0, 26, 17], [0, 40, 12], [0, 62, 10], [2, 75.8, 5], [18, 77, 4], [32, 74, 6], [37, 62, 20], [44, 46, 34], [56, 40, 36]]), mat('#b02a2a'));
-  put('ywire', 'wireYd', tube([[N.gb_xd, N.gb_yd + 24, 17], [N.gb_xd + 8, N.gb_yd + 31, 8], [-22, 76, 4], [-4, 75.8, 4], [18, 75.8, 4], [32, 74, 6], [37, 62, 20], [44, 46, 34], [56, 40, 36]]), mat('#b02a2a'));
+  // wires: they end at the shield's plugs as drawn in cad/plotter-assembly.scad (drv: Z, X, Y). The routes between are by eye, not from the real machine
+  put('xwire', 'wireX', tube([[N.mx, 16, 105], [N.mx, 15, 90], [N.mx, 4, 62], [N.mx, -1.5, 30], [126, -1.5, 6], [115, -1.5, 3], [103, -1.5, 3], [99, 2, 10], [97, 12, 28], [94, 28, 37.5], [88, 39, 38.5], [82.9, 42.2, 32]]), mat('#2459b8'));
+  put('ywire', 'wireYc', tube([[0, 26, 17], [0, 40, 12], [0, 62, 10], [2, 75.8, 5], [18, 77, 4], [32, 72, 6], [32, 56, 14], [33, 40, 28], [41, 25, 36], [60, 18, 37.5], [76, 17.7, 38], [82.9, 17.7, 32]]), mat('#b02a2a'));
+  put('ywire', 'wireYd', tube([[N.gb_xd, N.gb_yd + 24, 17], [N.gb_xd + 8, N.gb_yd + 31, 8], [-22, 76, 4], [-4, 75.8, 4], [18, 75.8, 4], [32, 72, 6], [32, 56, 14], [33, 40, 28], [41, 25, 36], [60, 18, 37.5], [76, 17.7, 38], [82.9, 17.7, 32]]), mat('#b02a2a'));
   put('penwire', 'wirePen', tube(penWirePts(0)), mat('#c9a227'));
-  put('usb', 'wireUsb', tube([[78, 70, 12], [78, 90, 11], [80, 120, 2], [92, 160, -3], [120, 210, -3.5]], 2.4), mat('#26282a'));
-  put('power', 'wirePow', tube([[46, 66, 30], [46, 84, 26], [44, 110, 4], [36, 150, -3], [10, 205, -3.5]], 2.2), mat('#a11d1d'));
+  put('usb', 'wireUsb', tube([[78, 80, 10], [78, 92, 9], [80, 120, 2], [92, 160, -3], [120, 210, -3.5]], 2.4), mat('#26282a'));
+  put('power', 'wirePow', tube([[51, 73, 19.6], [51, 84, 19], [47, 110, 4], [36, 150, -3], [10, 205, -3.5]], 2.2), mat('#a11d1d'));
   // ink layer on the paper
   ink = document.createElement('canvas'); ink.width = ink.height = 1024; inkTex = new THREE.CanvasTexture(ink); inkTex.colorSpace = THREE.SRGBColorSpace; inkTex.anisotropy = 8;
   const paperTop = new THREE.Box3().setFromObject(M.paper).max.z;

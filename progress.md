@@ -13,7 +13,21 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
 
 ## 2026-12-31 (evening) · Print status, parts explainer, what is known to be wrong (READ before any hardware work)
 - **Tim:** "I printed the base plate, still haven't printed the carraige things or the new stands yet." So plate17 is printed (the hex is on the
-  same plate; assumed printed too), plate20 is not. Real fit of plate17 not reported yet.
+  same plate; assumed printed too), plate20 is not.
+- **Plate17 in Tim's hands (later that evening):** "I think everything is good (not tested yet)", but the wire holders "are so skinny they break right
+  off easily", and "I'm not sure you have a great idea of where on the motor the wire connector is because the motor doesn't fit in the holder
+  place without breaking off some of the wire holders anyways. These are just things to think about and know because we should stop messing it up."
+  = information, NOT a go to redesign. Causes, from the CAD (`v4_lhook` in v4-platter.scad, `gb_clips` in v4-gear-base-2.scad):
+  - Holders: posts 1.6 thick x 4 long x 9 tall, printed standing up, so a side push splits the layers (reasoned). No strength check was made.
+  - Way in: lowered behind the roof, the motor body's back is at y 70.0 and the holders start at y 71.6: **1.6 mm** of room, and only for a perfectly
+    straight, level motor. `chk_path_center` called that clear; it has no tilt, no hand, no cord.
+  - Connector: the `nema17()` plug (16 wide, 6 out, 12-21 mm below the front face) was **never measured**; every "plug fits" check used our own guess.
+    His photos `docs/photos/full-machine.jpg` and `materials-ordered.jpg` show it on one side, near the back cap in the first (so probably lower than drawn),
+    with the cord leaving straight out. In CAD a plug 10 mm lower (test, 31-22 below the face) hits the holders on the way in; as drawn it passes only 4 mm over them.
+    No datasheet drawing found (StepperOnline answers 403).
+  - **Needed before any part that touches a motor:** calipers on the real motor: front face to the connector's near and far edge, its width and
+    sideways offset, how far it sticks out bare AND with the cord plugged in. Then the next base: nothing standing in the motor's way in, no thin upright hooks.
+- **Shield plugs in our CAD** (`drv`, order Z, X, Y), world x/y: X (82.9, 42.2), Y (82.9, 17.7), Z (57.2, 42.2). Order not re-checked on his board: go by its letters.
 - **Mismatch, unsettled:** notes say stands 3 were printed 11-16, and his bar needs their top pockets; there is no newer approved stand
   design. The page says "To print" (his word) plus "two square pockets on top = you already have these".
 - **His feedback, relayed by the root manager chat:** the two-piece bar bends up because it is slightly longer than the gap between the stands; the left
@@ -28,6 +42,8 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
   `st` as he prints; `index.html`; `model.json` made by `tools/make-explainer-model.py`, needs OpenSCAD + trimesh, `--check` = clashes).
   *Measured* in CAD: whole carriage clear of base 2, platter, stands, bar and cover at 6 positions; board cover touches base 2 only by 24 mm³ (its spring
   grip, reasoned). Page checked headless: iPhone 15 WebKit, 1280 and 1440 wide Chrome, dark. Wire routes and the pen are drawn by eye, not measured.
+  Tim: the wiring "is not in the correct place". Found: X wire started 17 mm off its plug and ended at Y's, Y ended at Z's, pen at none, 12 V beside its terminal.
+  Ends fixed to the CAD's plugs; routes still a sketch and marked so on the page. His real wiring is unknown: a photo would settle it.
 
 ## Audit 2026-12-01 (software only; nothing run on the machine)
 - `tests/audit.test.mjs` (SVG-to-pen, Resume, serial, fake-port panel tests). Polar core was sound (0.055 mm
