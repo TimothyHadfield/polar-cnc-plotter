@@ -24,9 +24,12 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
   - Connector: the `nema17()` plug (16 wide, 6 out, 12-21 mm below the front face) was **never measured**; every "plug fits" check used our own guess.
     His photos `docs/photos/full-machine.jpg` and `materials-ordered.jpg` show it on one side, near the back cap in the first (so probably lower than drawn),
     with the cord leaving straight out. In CAD a plug 10 mm lower (test, 31-22 below the face) hits the holders on the way in; as drawn it passes only 4 mm over them.
-    No datasheet drawing found (StepperOnline answers 403).
-  - **Needed before any part that touches a motor:** calipers on the real motor: front face to the connector's near and far edge, its width and
-    sideways offset, how far it sticks out bare AND with the cord plugged in. Then the next base: nothing standing in the motor's way in, no thin upright hooks.
+    **Datasheet drawing FOUND 2027-01-01** (Tim: "don't you have every detail about the motor from the amazon details?"), reseller's copy for 17HE15-1504S:
+    https://www.oyostepper.com/images/upload/File/17HE15-1504S.pdf . Printed on it: body 42.3 max square, 38 long, shaft 23.5 ±0.5, boss 22 x 2, connector
+    (PH-6AWJ) 16 wide, sticks out 6.5, starts 10 from the BACK face = **28 mm below the front face**. Scaled off the drawing, not printed: far edge ~35 below
+    the front, centred sideways. So our CAD's 12-21 is about 16 mm too high. CAD NOT changed yet; the clash checks were not rerun with these numbers.
+  - **Still needed before any part that touches a motor:** only how far it sticks out with the cord plugged in (plug PHR-6 + bend; not on the drawing), and a
+    quick look that his motor matches it. Then the next base: nothing standing in the motor's way in, no thin upright hooks.
 - **Shield plugs in our CAD** (`drv`, order Z, X, Y), world x/y: X (82.9, 42.2), Y (82.9, 17.7), Z (57.2, 42.2). Order not re-checked on his board: go by its letters.
 - **Mismatch, unsettled:** notes say stands 3 were printed 11-16, and his bar needs their top pockets; there is no newer approved stand
   design. The page says "To print" (his word) plus "two square pockets on top = you already have these".
