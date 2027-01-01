@@ -30,6 +30,12 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
 - **Shield plugs in our CAD** (`drv`, order Z, X, Y), world x/y: X (82.9, 42.2), Y (82.9, 17.7), Z (57.2, 42.2). Order not re-checked on his board: go by its letters.
 - **Mismatch, unsettled:** notes say stands 3 were printed 11-16, and his bar needs their top pockets; there is no newer approved stand
   design. The page says "To print" (his word) plus "two square pockets on top = you already have these".
+- **Plate21 made 2027-01-01** (`build/print/plate21_all_unprinted.3mf`). Tim wants to send it from home to UVU's printer (Bambu cloud): "can you fit as much
+  as you can on a single print plate ... based on what you know I haven't printed yet?" = plate20's 13 parts + both stands 3 (from plate3) + board cover + 3 fit
+  tests (SC8UU, stage plate, V4 frame). *Measured* with Bambu CLI: X1C, 0.20 Standard, PLA Basic, textured plate, settings saved inside, no supports,
+  8 h 11, 321 g, first layer looked at. Packed by our own raster search, 5 mm gaps. Left out: switch mount (no switch owned), plate18 wheel
+  (fills a bed; belt drive only). **The gate still FAILS for the carriage** (see below); he asked for the plate knowing the fit tests came first.
+  Try the 3 fit tests before forcing the real parts on. Ask: was it sent, did it finish, did he already have stands 3?
 - **His feedback, relayed by the root manager chat:** the two-piece bar bends up because it is slightly longer than the gap between the stands; the left
   half's wire channel does nothing; channel lips trap supports; the rubber pad has "hardly any cushion and the pen spring idea is better anyways".
 - **Gate check of plates 20 and 17:** `manager-data/ideas-2026-12-31/plotter-gate-check.md` at the root. Plate20: print the small tests first

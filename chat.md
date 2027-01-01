@@ -420,3 +420,5 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
 - **His reply:** artifact wiring wrong; base holders snap off; motor can't go in past them; "just things to think about and know because we
   should stop messing it up". Causes and the measurements needed are in progress.md; wire ends and warnings fixed on the page; two lines
   added to the `hardware-design` gate (thin upright posts; way in with plug, cord, tilt and hand). Nothing redesigned.
+- **2027-01-01:** asked if he can send a print to UVU from home (yes if the printer is online in cloud mode), then for one plate with everything
+  unprinted -> plate21 (contents, numbers and what was left out in progress.md). Not known yet whether he sent it.
