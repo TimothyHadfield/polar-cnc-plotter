@@ -371,7 +371,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   `cad/cable-chain.scad`, `cad/carriage-2.scad`, `cad/extras.scad`, `cad/plotter-parts.scad`;
   plates `build/print/*.3mf`. Bambu CLI slice recipe: chat.md 11-15.
 - Tests: `node --test tests/*.test.mjs` (from PowerShell pass `(Get-ChildItem tests\*.test.mjs | % FullName)`;
-  piping through Select-String with 2>&1 loses the output) · last run 2026-12-31 (`--test-concurrency=1`): **241 passed / 0 failed**. With 2 files at once on a full CPU, 2 old timing tests failed and passed alone.
+  piping through Select-String with 2>&1 loses the output) · last run 2027-01-01 (`--test-concurrency=4`, about 3 min): **241 passed / 0 failed**. With 2 files at once on a full CPU, 2 old timing tests failed and passed alone.
 - Calibrate browser check: `node tools/check-calibrate.mjs phone|desktop <outdir> [baseUrl]`
   (Playwright WebKit on `sim.html?v=2`, ~3 min, background; 59 checks as of 11-15).
 - Connect check: `node tools/check-connect.mjs <outdir> [baseUrl]` (5 checks).
