@@ -1,7 +1,7 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-12-31 (app fixes for a plot cut short, laptop kept awake while plotting; plate17 printed, plate20 not: see the 12-31 evening section). For Claude only; Tim doesn't read
+_Last updated 2027-01-01 (plate22 = the print file to send; plate17 printed: see the print status section). Full copy before this trim: `docs/archive/progress-2027-01-01.md`. For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -30,12 +30,16 @@ this. Catch-up authorizes nothing: only "Authorized next steps" below is approve
 - **Shield plugs in our CAD** (`drv`, order Z, X, Y), world x/y: X (82.9, 42.2), Y (82.9, 17.7), Z (57.2, 42.2). Order not re-checked on his board: go by its letters.
 - **Mismatch, unsettled:** notes say stands 3 were printed 11-16, and his bar needs their top pockets; there is no newer approved stand
   design. The page says "To print" (his word) plus "two square pockets on top = you already have these".
-- **Plate21 made 2027-01-01** (`build/print/plate21_all_unprinted.3mf`). Tim wants to send it from home to UVU's printer (Bambu cloud): "can you fit as much
-  as you can on a single print plate ... based on what you know I haven't printed yet?" = plate20's 13 parts + both stands 3 (from plate3) + board cover + 3 fit
-  tests (SC8UU, stage plate, V4 frame). *Measured* with Bambu CLI: X1C, 0.20 Standard, PLA Basic, textured plate, settings saved inside, no supports,
-  8 h 11, 321 g, first layer looked at. Packed by our own raster search, 5 mm gaps. Left out: switch mount (no switch owned), plate18 wheel
-  (fills a bed; belt drive only). **The gate still FAILS for the carriage** (see below); he asked for the plate knowing the fit tests came first.
-  Try the 3 fit tests before forcing the real parts on. Ask: was it sent, did it finish, did he already have stands 3?
+- **CURRENT PRINT FILE, 2027-01-01: `build/print/plate22_stands_and_carriage.3mf`**, download:
+  https://github.com/TimothyHadfield/polar-cnc-plotter/raw/main/build/print/plate22_stands_and_carriage.3mf . Tim wants to send it from home to UVU's printer
+  (Bambu cloud): "fit as much as you can on a single print plate ... I haven't printed yet". = plate20's 13 parts + both stands 3 (from plate3).
+  *Measured* with Bambu CLI: X1C, 0.20 Standard, PLA Basic, textured plate, settings saved inside, no supports, 7 h 10, 285 g; nothing in the front
+  18 mm, about 7 mm between parts; first layer drawn from the G-code and looked at. **Not known: sent? finished? did he already have stands 3?**
+  - Replaces plate21 (deleted, in git at 6277f95). Tim: "way to compact", parts on top of the test lines. True: the X1C draws lines over the front 12 mm
+    (x 18-240) and the carriage frame sat on them; Bambu Studio gave no warning. Cover removed (his call); the 3 fit tests also had to go (Claude's
+    call: with them nothing looser than 5-6 mm fitted). Still unprinted: board cover, switch mount (no switch owned), plate18 wheel (belt drive only), fit tests.
+  - **The gate still FAILS for the carriage** (see below); he asked for the plate knowing that. Do not force the jaws on.
+- **His rule (2027-01-01):** 3D print files are given as browser download links (GitHub `raw`), never local file links.
 - **His feedback, relayed by the root manager chat:** the two-piece bar bends up because it is slightly longer than the gap between the stands; the left
   half's wire channel does nothing; channel lips trap supports; the rubber pad has "hardly any cushion and the pen spring idea is better anyways".
 - **Gate check of plates 20 and 17:** `manager-data/ideas-2026-12-31/plotter-gate-check.md` at the root. Plate20: print the small tests first
@@ -184,19 +188,13 @@ v4c_press 1 pose: slider + head 3.5 mm down, pen stays); export scene `carriage`
 NOT verified: peg grip (nothing clips the head; print penhead_fit_cap first), tongue stiffness gain (0.3 play),
 head hits holder straps ~2 mm before stage ends, 29 mm cap bridge unsliced, SC8UU/nut-screw/motor sizes assumed.
 Tim was annoyed it took ~2 h: next time show the current design first and redesign alongside.
-**2026-12-11: waiting for a 3D printer.** Tim: "I think I can't do much until I have access to a 3D
-printer." Talked only (Tim: "Talk to me first don't change anything"); nothing changed. Open questions
-for Tim from that talk: (a) buy two 623ZZ bearings (3×10×4) to replace the toothed idler + pink
+**2026-12-11 (talk only), open questions:** (a) buy two 623ZZ bearings (3×10×4) to replace the toothed idler + pink
 stand-in (money, his call; recommended over another idler 2-pack); (b) if the wheel is reprinted,
 close the 6.5 mm push-out hole with a ~1 mm skin (recommended) or drop it in a 623ZZ hub redesign;
 (c) rod cutting: hacksaw / rotary cut-off / bolt cutters + file; M3-bolt axle offered only as a
 fallback. UVU Print Lab (CS bldg room 704, email STL, $2 min) posts fall hours only; UVU is closed
 Dec 24–Jan 1 (uvu.edu/schedule/fall).
-**2026-11-15: everything Tim asked for is built and live (ee40a77), incl. the layout redesign
-(phone: bottom tabs Load/Adjust/Plot over a fixed 352 px panel, preview 179→307 px; laptop: panel
-"width − height" clamped 320–440 px with Load/Adjust/Plot sections; Settings in Drawing/Machine
-groups). Open with Tim: should loading a drawing switch the phone to the Adjust tab? (kept: no,
-nothing changes without a tap). Next: give Tim the Monday list when he's back (Mon 11-16).**
+**2026-11-15:** everything asked for is live (ee40a77), incl. the layout redesign.
 
 **TIM'S MONDAY LIST** (Tim 11-14: "I'm not gonna see my plotter until monday so keep track of all
 the things I need to do when I'm back there as well as prints that need to be printed"). Tick as he
@@ -218,11 +216,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   ring's lower flange never rendered before a64512e (checks rerun with it: clean) ·
   BLOCKED: plate9/9t/10 (carriage2_frame hits the 17.3 frame; cap needs sl_h 10.3 + 4 pegs). Belt 6 mm.
   Base 2 superseded. Hardware: 4 M3x8 + nuts, 3 mm rod cut to 56.7.
-- Prints, in this order: [ ] base 2 (started 11-14, check it finished) · [ ] plate5 ring 2 +
-  collar 3 (32 min) · [ ] **plate9t + plate11t fit tests first** (53 + 14 min) · [ ] plate3 stands
-  (stands 3 + tray pockets, 4 h 22 / 204 g) · [ ] plate9 carriage 2 (53 min / 31 g) · [ ] plate10 pen
-  head (1 h 27 / 36 g) · [ ] plate8 tray + chain (2 h 23 / 84 g) · [ ] plate11 switch + cover
-  (44 min / 27 g) · [ ] plate4 wheel 2 (optional). All in `build/print/`; V3 guide totals ~17 h 20 / 710 g.
+- The old print order is superseded: see the print status section at the top (list kept in `docs/archive/progress-2027-01-01.md`).
 - Measure (all ASSUMED in the scad files; fit tests cover most): [ ] SC8UU height 34 / length 30 /
   M4 spacing 18×24 / profile · [ ] stage depth 10, end caps 4, motor Ø15, bump 6×1.5 · [ ] slider
   25×14, 10 proud · [ ] every pen's diameter 10–20 mm above the tip (collets 8–16) · [ ] microswitch
@@ -240,7 +234,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
 | Plotter app | live d81d66e+ | Test drawing, Fine test, Stipple/Lines, Swing + Shuffle, Home, live progress, Resume, Calibrate 7 steps (6 Speed, 7 Photo check), spring pen press |
 | App layout redesign | live ee40a77 | Tim: "make the app's layout and design much more improved"; `js/layout.js` = tab switching only; visual choices listed in chat.md 11-15 |
 | Build guide | live | V1/V2 exact steps + fly-in animations + faster 3D (V2 23→12 ms/frame phone); **V3 tab** 19 steps, `build/plotter-v3.glb` |
-| V3 hardware (cad) | designed, merged, NOT printed | stands 3 (wire clips, tray pockets), cable chain + tray, carriage 2 (snap, no screws), spring pen head + collets, switch mount, board cover |
+| V3 hardware (cad) | tray + chain printed; stands 3 unsettled; rest not printed | stands 3 (wire clips, tray pockets), cable chain + tray, carriage 2 (snap, no screws), spring pen head + collets, switch mount, board cover |
 | V2 | frozen | `cad/printed-frame-v2.scad`, `build/v2/stl/` |
 | Machine | V2 built; all axes move | `$$` never read by Claude; nothing of 11-14/15 run on it |
 | V4 proposals (cad) | designed, merged, NOT printed, awaiting Tim | `cad/v4-frame.scad` (stand gib, belt bridge), `cad/v4-platter.scad` (gear base with cage + roof; direct REJECTED), `cad/v4-carriage.scad` (snap plate, stage holder for the measured stage, peg-on spring pen head); STLs `build/v4/stl/`; review `docs/design-review-2026-12-15.md` |
@@ -253,6 +247,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   built except the layout, which is running).
 - 2026-11-15 · "make a V3 on the cite … keep all the content our V2 has with V2, and only add to the
   cite with V3" (done).
+- Nothing new as of 2027-01-01: the redesign (holders, motor way in, carriage, bar) waits for his go and his caliper readings.
 - 2026-10-27 · Moving the machine with tiny jogs from Claude's serial session, after a "ready" in
   the question box each time.
 
@@ -346,7 +341,8 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
 
 ## NOT verified
 - Anything about the real machine is Tim's report; Claude only sees GRBL's replies.
-- **All V3 parts**: no print yet. Snap stiffness, spring feel, 0.25 mm thread clearance, collet grip,
+- Plate22 on the real printer, and that UVU's X1C is reachable from his home (online, cloud mode).
+- **V3 parts** (tray + chain printed, no fit report): snap stiffness, spring feel, 0.25 mm thread clearance, collet grip,
   chain snap force and whether it holds itself up, switch click on real parts, wire lengths through
   the chain. Every ASSUMED size in cad/carriage-2.scad, cable-chain.scad, extras.scad.
 - Homing on real GRBL (`Pn:X` timing, overshoot at his $120); the sim's 74 mm switch position.

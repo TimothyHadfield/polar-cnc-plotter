@@ -421,4 +421,6 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   should stop messing it up". Causes and the measurements needed are in progress.md; wire ends and warnings fixed on the page; two lines
   added to the `hardware-design` gate (thin upright posts; way in with plug, cord, tilt and hand). Nothing redesigned.
 - **2027-01-01:** asked if he can send a print to UVU from home (yes if the printer is online in cloud mode), then for one plate with everything
-  unprinted -> plate21 (contents, numbers and what was left out in progress.md). Not known yet whether he sent it.
+  unprinted -> plate21. His reply: "way to compact", parts on the printer's test lines -> he was right; plate22 without the cover and the fit
+  tests, front 18 mm empty. Print files now go out as browser download links (his ask; saved in the global rules). Lesson added to the
+  `hardware-design` gate. Open: whether he sent it, and how it prints.
