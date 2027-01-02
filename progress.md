@@ -363,7 +363,10 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   `cad/cable-chain.scad`, `cad/carriage-2.scad`, `cad/extras.scad`, `cad/plotter-parts.scad`;
   plates `build/print/*.3mf`. Bambu CLI slice recipe: chat.md 11-15.
 - Tests: `node --test tests/*.test.mjs` (from PowerShell pass `(Get-ChildItem tests\*.test.mjs | % FullName)`;
-  piping through Select-String with 2>&1 loses the output) · last run 2027-01-01 (`--test-concurrency=4`, about 3 min): **241 passed / 0 failed**. With 2 files at once on a full CPU, 2 old timing tests failed and passed alone.
+  piping through Select-String with 2>&1 loses the output) · 2027-01-01, `--test-concurrency=4`: morning 241 / 0 failed; later, same code, slow laptop
+  (4.7 min): **239 passed / 2 failed**, both in `home.test.mjs` ("The switch stays pressed"). That file alone 3 times: 3 failed, then 9/9, 9/9. *Reasoned*:
+  the pretend plotter jogs by wall clock times `jogSpeed`, so on a stalled laptop it coasts past the switch farther than the two 3 mm back-offs in
+  `release()` (js/home.js). Not proven, not fixed. On the real machine the same fault would need over a second of lag at its ~4.5 mm/s.
 - Calibrate browser check: `node tools/check-calibrate.mjs phone|desktop <outdir> [baseUrl]`
   (Playwright WebKit on `sim.html?v=2`, ~3 min, background; 59 checks as of 11-15).
 - Connect check: `node tools/check-connect.mjs <outdir> [baseUrl]` (5 checks).
