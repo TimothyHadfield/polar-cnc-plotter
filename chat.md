@@ -424,3 +424,12 @@ are only in git history and `docs/archive/progress-2026-10-27.md`._
   unprinted -> plate21. His reply: "way to compact", parts on the printer's test lines -> he was right; plate22 without the cover and the fit
   tests, front 18 mm empty. Print files now go out as browser download links (his ask; saved in the global rules). Lesson added to the
   `hardware-design` gate. Open: whether he sent it, and how it prints.
+
+## 2027-01-01 (later) · catch-up, motor datasheet found
+- **Asked:** "catch up with progress.md"; then, when told to measure the motor: "don't you have every detail about the motor from the amazon details?"
+- **Found:** our saved listing had only the basics, but a reseller hosts the datasheet drawing (link + numbers in progress.md). Connector starts 28 mm below
+  the front face; our CAD had 12. The earlier "no datasheet drawing found" was given up too early.
+- **Decided:** caliper list for the motor dropped, except the depth with the cord plugged in.
+- **Built:** notes only (027594e). No CAD change, no redesign.
+- **Verified how:** read off the PDF drawing; far edge (~35) and centring scaled from it, not printed. Live site served the new notes (curl).
+- **Open:** plate22 sent / printed? stands + carriage fit? his go for the redesign.

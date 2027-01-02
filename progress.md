@@ -1,7 +1,7 @@
 # Polar CNC Plotter: progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2027-01-01 (plate22 = the print file to send; plate17 printed: see the print status section). Full copy before this trim: `docs/archive/progress-2027-01-01.md`. For Claude only; Tim doesn't read
+_Last updated 2027-01-01 (motor datasheet found; plate22 = the print file to send; plate17 printed: see the print status section). Full copies before the trims: `docs/archive/progress-2027-01-01.md` and `-01-b.md`. For Claude only; Tim doesn't read
 this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read `CLAUDE.md` (project, file map incl. V3 + new modules, tests), then this file.
 2. `docs/upgrades-plan.md` = V3 world frame + interfaces I1–I7 (read before touching any cad/ file).
@@ -154,7 +154,11 @@ double-gear plan and base plate system again ... Make the recommended changes to
 - The 3D viewer was NOT updated for either part (Tim found an earlier one "poor"); the pictures replace it.
 
 ## Goal right now
-**2026-12-15: full design review done; V4 proposals waiting on Tim's approval.** Tim: "Don't make
+**2027-01-01: get a first real drawing out of the machine.** Waiting on Tim: whether plate22 was sent and printed, how stands + carriage fit, and a
+go for ONE redesign (wire holders, motor way in, carriage, two-piece bar). Before that redesign: put the datasheet connector numbers in both CAD
+places that hold the guess (`nema17()` "plug", `cad/plotter-assembly.scad:65`; `gb_mplug()`, `cad/v4-gear-base-2.scad:259`; grep for more), rerun the way-in checks with tilt and cord, and get the plugged-in depth from Tim.
+
+**History, 2026-12-15: full design review; V4 proposals.** Tim: "Don't make
 permanent changes yet ... make sure our old design is kept until I approve something." Review:
 `docs/design-review-2026-12-15.md` (pros/cons per part, past mistakes, caliper list, §10 = 4
 decisions for Tim). New files only, nothing existing changed: `cad/v4-frame.scad` (stand gib lock +
@@ -163,23 +167,12 @@ pocket printed in; `drive` gear|direct, `support` slide|bb|stops; direct default
 "Single gear" was read as direct drive (told Tim). Decisions open: gear vs direct (Claude: gear +
 slide pads), stand gib reprint, belt bridge, buy switch/fuse/XH cables (~$15–30). NOT verified: no
 slice of the V4 bases (Bambu CLI refused presets), center_y 3.0 unmeasured, motor end play.
-3D comparison viewer (today vs V4: platter gear/direct, stand gib, belt bridge; explode, cut, tilt):
-artifact https://claude.ai/artifact/E58B9diLyUaf9LP1oGdG3n (private), source `docs/v4-viewer.html`,
-scenes from `python tools/make-v4-viewer.py` (venv `C:/Users/timha/AppData/Local/Temp/claude/venv3d2`,
-trimesh) then embedded glTF `.json` (artifact refuses `.glb`; the page repacks them to GLB because the
-artifact CSP blocks `data:` fetches). 2026-12-16 Tim asked: wear/friction of gear platter on pads, and
-what the gib is for (answered in chat; no change).
+3D comparison viewer: see the Status table (venv `C:/Users/timha/AppData/Local/Temp/claude/venv3d2`; artifact refuses `.glb`, so scenes
+are glTF `.json` repacked by the page).
 **2026-12-16 Tim rejected V4 direct + the wedge:** "Our old design with the solid little connector
 piece to the motor and the hex indent was a great design and had virtually zero wobble. ... our old
 motor cage design was great." -> single gear = today's V3 (collar + hex taper + cage), unchanged.
-V4 gear reworked (builder, branch `design-v4cage`, worktree `C:/Users/timha/AppData/Local/Temp/claude/wt/polar-cnc-plotter-v4cage`):
-wedge -> old-style cage (motor hangs from a roof by its 4 face screws, slides in slots for belt
-tension), pads + spindle kept. MERGED 4d28ee8 (e7373a0 cage + separate roof `roof_gear.stl` on 4
-pins, motor slides ±3; 1727a75 four 4.5 mm key slots through the gear wheel face over the roof screws
-at one wheel angle + rim notch, since the heads sit under the wheel). All chk_* as required.
-Viewer updated (version 1797477279-695f): "Single gear" tab = today's V3 (frame_base + collar),
-V4 gear shows the roof. NOT verified: real screw head height, pads sliding over the key slots,
-pin fit 3.0 in 3.4, no slicer run. Worktree folder left for the weekly sweep (Permission denied).
+V4 gear reworked to an old-style cage (4d28ee8), then superseded by gear base 2 (section above; details in the archive copy `-01-b.md`).
 **2026-12-17 Tim:** "one thing we need to get down is the new carraige connector to the bearings and
 the pen-holder spring thing. could you show me an artifact that covers that well?" -> DONE:
 `cad/v4-carriage.scad` (162bc90, merged 09feccb; carriage-2 untouched) on Tim's 11-16 stage measurements:
@@ -208,17 +201,9 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   printed ones only locate the sled). Tim's standing asks for any future reprint: **stands → full
   trapezoid groove that grips the rail** ("I was right ... it comes apart easily"; printability of
   the undercut must be solved, e.g. supports) and **base → wire guides for the Y (platter) motor cord**.
-- **11-16 GEAR PLAN (supersedes the list below):** [x] plate3 stands printed · READY: plate12 gear
-  base (floored pocket, 73cad63) · plate13 sled + roof (ca9bd24; all chk_* rerun 11-16 at final
-  height: EMPTY, motor_sled = 0-thick face contact only) · plate5 clamp ring WITHOUT collar 3 ·
-  READY: plate14 wheel + stand-in (a64512e). Idler OD 18 from the listing (Tim: "Just trust these
-  measurements"; no test strip). **Only ONE spare idler** (the other is on the carriage belt; my
-  "other order" reading was wrong). Fit order: stand-in pressed in FIRST (up to ceiling), real idler
-  below it on the boss. 6.5 mm push-out hole at the platter centre (under the pad). Tim may order a
-  2-pack ("if it's really useful") to swap in later. Fixed: gt2_plo undefined under `use` → the 60T
-  ring's lower flange never rendered before a64512e (checks rerun with it: clean) ·
-  BLOCKED: plate9/9t/10 (carriage2_frame hits the 17.3 frame; cap needs sl_h 10.3 + 4 pegs). Belt 6 mm.
-  Base 2 superseded. Hardware: 4 M3x8 + nuts, 3 mm rod cut to 56.7.
+- **11-16 gear plan (plates 12-14):** superseded by gear base 2 (plates 17/18); full text in the archive copy `-01-b.md`. Still true: plate3
+  stands printed per that list, **only ONE spare idler**, idler OD 18 from the listing (Tim: "Just trust these measurements"), belt 6 mm,
+  plates 9/9t/10 BLOCKED (carriage2_frame hits the 17.3 frame).
 - The old print order is superseded: see the print status section at the top (list kept in `docs/archive/progress-2027-01-01.md`).
 - Measure (all ASSUMED in the scad files; fit tests cover most): [ ] SC8UU height 34 / length 30 /
   M4 spacing 18×24 / profile · [ ] stage depth 10, end caps 4, motor Ø15, bump 6×1.5 · [ ] slider
@@ -250,7 +235,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   built except the layout, which is running).
 - 2026-11-15 · "make a V3 on the cite … keep all the content our V2 has with V2, and only add to the
   cite with V3" (done).
-- Nothing new as of 2027-01-01: the redesign (holders, motor way in, carriage, bar) waits for his go and his caliper readings.
+- Nothing new as of 2027-01-01: the redesign (holders, motor way in, carriage, bar) waits for his go (the motor's sizes now come from the datasheet, not his calipers).
 - 2026-10-27 · Moving the machine with tiny jogs from Claude's serial session, after a "ready" in
   the question box each time.
 
@@ -271,6 +256,9 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
 - Global rules apply (`~/.claude/CLAUDE.md`).
 
 ## Traps
+- **Before asking Tim to measure a bought part, find its datasheet** (model number in `docs/components.md`; StepperOnline answers 403, resellers such as
+  oyostepper.com host the same PDF). He had to point this out on 2027-01-01.
+- The live-check hook can say "NOT live" when GitHub's build list lags: on 2027-01-01 the site already served the commit. Curl a changed file before believing it.
 - **Power off = 12 V AND USB unplugged** before touching drivers or motor plugs (a driver died 10-27).
 - A shorted driver pulls 5V–GND to a few Ω, trips the Uno's polyfuse, no COM port. Find it by adding
   drivers one at a time. Ω readings only mean something fully unpowered.
@@ -343,6 +331,7 @@ reports. V3 supersedes the 11-14 stands 2 / pen-holder plans (old list in the ar
   WiFi brain (ESP32 bridge recommended, ~$6, NOT built: needs his OK to buy).
 
 ## NOT verified
+- That Tim's own motors match the 17HE15-1504S datasheet (connector near the back, 28-35 mm below the front face), and the depth with the cord plugged in.
 - Anything about the real machine is Tim's report; Claude only sees GRBL's replies.
 - Plate22 on the real printer, and that UVU's X1C is reachable from his home (online, cloud mode).
 - **V3 parts** (tray + chain printed, no fit report): snap stiffness, spring feel, 0.25 mm thread clearance, collet grip,
