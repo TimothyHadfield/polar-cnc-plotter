@@ -155,7 +155,7 @@ holder, z-axis parts (the green DVD-sled frame in `pen-carriage.jpg` is close to
 | `$101` Y steps/degree | 200 x 16 x (60/20) / 360 | 26.67 (higher if the big pulley slips or rides; see above) |
 | `$102` Z steps/mm | new stage: 20 steps/rev x 16 / screw lead (not listed; measure travel per turn) | 640 if the lead is 0.5 mm (common on these, unconfirmed); original guide used 100 |
 | X/Y driver Vref | TMC2209: I_rms ≈ 0.71 x Vref | ~1.0 V (0.7 A) is plenty for a plotter with 1.5 A motors |
-| Z driver Vref | new stage is rated 100-300 mA | ~0.3 V (≈0.2 A) |
+| Z driver Vref | new stage is rated 100-300 mA | A4988: Vref = 8 x I x Rs, so 0.2 A = **0.16 V** with R100 sense resistors, 0.11 V with R068 (read the marking). Corrected 2027-01-01: the old "~0.3 V" used the TMC2209 formula and gives 0.38-0.55 A, over the motor's rating |
 TMC2209 microstep jumpers (MS1, MS2): none = 1/8, MS1 = 1/32, MS2 = 1/64, both = 1/16.
 Without jumpers the formulas above halve (1/8).
 
